@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Command Center - Bandhu Caretaker Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="bg-[#0B1120] text-slate-100 min-h-screen flex flex-col font-sans">
+
+  <!-- Admin Command Bar -->
+  <header class="bg-[#1E293B] border-b border-slate-700/80 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <a href="/admin/dashboard" class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 font-black flex items-center justify-center text-sm">
+            ⚡
+          </div>
+          <span class="font-black text-lg tracking-wider text-white">BANDHU <span class="text-amber-400 font-mono text-xs">ADMIN</span></span>
+        </a>
+
+        <!-- Admin Navigation -->
+        <nav class="hidden md:flex items-center gap-6 ml-6 text-xs font-mono uppercase tracking-wider text-slate-400">
+          <a href="/admin/dashboard" class="text-amber-400 font-bold">Dashboard</a>
+          <a href="/admin/caregivers" class="hover:text-white transition">Verification</a>
+          <a href="/admin/users" class="hover:text-white transition">Users</a>
+          <a href="/admin/bookings" class="hover:text-white transition">Bookings</a>
+          <a href="/admin/reviews" class="hover:text-white transition">Reviews & Audit</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <a href="/" target="_blank" class="text-xs font-mono text-slate-400 hover:text-white transition hidden sm:inline">
+          View Website ↗
+        </a>
+        <button onclick="handleLogout()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-red-400 font-bold transition">
+          Exit Admin
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-black text-white tracking-tight">System Operations Command Center</h1>
+        <p class="text-xs text-slate-400 font-mono mt-1">Live database analytics & verification oversight.</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="/admin/caregivers" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs font-mono tracking-wider uppercase transition">
+          Review Pending Caregivers
+        </a>
+      </div>
+    </div>
+
+    <!-- 5 REQUIRED METRIC CARDS + REVENUE & BOOKINGS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <!-- 1. Total Users -->
+      <div class="bg-[#1E293B] p-5 rounded-2xl border border-slate-700 shadow-sm">
+        <span class="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-wider">1. Total Users</span>
+        <p class="text-3xl font-black text-white mt-1 font-mono" id="m-users">0</p>
+        <span class="text-[10px] text-slate-400 mt-1 block">All registered accounts</span>
+      </div>
+
+      <!-- 2. Total Customers -->
+      <div class="bg-[#1E293B] p-5 rounded-2xl border border-slate-700 shadow-sm">
+        <span class="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-wider">2. Customers</span>
+        <p class="text-3xl font-black text-emerald-400 mt-1 font-mono" id="m-customers">0</p>
+        <span class="text-[10px] text-slate-400 mt-1 block">Active service clients</span>
+      </div>
+
+      <!-- 3. Total Caregivers -->
+      <div class="bg-[#1E293B] p-5 rounded-2xl border border-slate-700 shadow-sm">
+        <span class="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-wider">3. Caregivers</span>
+        <p class="text-3xl font-black text-sky-400 mt-1 font-mono" id="m-caregivers">0</p>
+        <span class="text-[10px] text-slate-400 mt-1 block">Healthcare providers</span>
+      </div>
+
+      <!-- 4. Pending Caregivers -->
+      <div class="bg-[#1E293B] p-5 rounded-2xl border border-amber-500/40 shadow-sm bg-gradient-to-br from-[#1E293B] to-amber-950/20">
+        <span class="text-[11px] font-mono font-bold text-amber-400 uppercase tracking-wider">4. Pending Approval</span>
+        <p class="text-3xl font-black text-amber-400 mt-1 font-mono" id="m-pending">0</p>
+        <span class="text-[10px] text-amber-300/80 mt-1 block">Action required</span>
+      </div>
+
+      <!-- 5. Approved Caregivers -->
+      <div class="bg-[#1E293B] p-5 rounded-2xl border border-slate-700 shadow-sm">
+        <span class="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-wider">5. Approved</span>
+        <p class="text-3xl font-black text-emerald-400 mt-1 font-mono" id="m-approved">0</p>
+        <span class="text-[10px] text-slate-400 mt-1 block">Active in discovery</span>
+      </div>
+    </div>
+
+    <!-- Secondary Metrics Bar -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-[#1E293B]/70 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
+        <span class="text-xs font-mono text-slate-400">Total Bookings</span>
+        <span class="text-lg font-mono font-bold text-white" id="m-bookings">0</span>
+      </div>
+      <div class="bg-[#1E293B]/70 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
+        <span class="text-xs font-mono text-slate-400">Completed Sessions</span>
+        <span class="text-lg font-mono font-bold text-emerald-400" id="m-completed-bookings">0</span>
+      </div>
+      <div class="bg-[#1E293B]/70 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
+        <span class="text-xs font-mono text-slate-400">Platform Payments Volume</span>
+        <span class="text-lg font-mono font-bold text-amber-400" id="m-revenue">₹0</span>
+      </div>
+    </div>
+
+    <!-- Verification Queue & Recent Bookings -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Pending Verification Queue -->
+      <div class="lg:col-span-6 bg-[#1E293B] rounded-2xl border border-slate-700 p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-mono font-bold uppercase tracking-wider text-amber-400">Pending Verification Queue</h2>
+          <a href="/admin/caregivers?status=Pending" class="text-xs font-mono text-slate-400 hover:text-white">View All →</a>
+        </div>
+
+        <div id="pending-queue-list" class="space-y-3">
+          <div class="py-6 text-center text-xs text-slate-400 font-mono">Checking verification queue...</div>
+        </div>
+      </div>
+
+      <!-- Recent Platform Bookings -->
+      <div class="lg:col-span-6 bg-[#1E293B] rounded-2xl border border-slate-700 p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-mono font-bold uppercase tracking-wider text-slate-300">Recent Platform Bookings</h2>
+          <a href="/admin/bookings" class="text-xs font-mono text-slate-400 hover:text-white">All Bookings →</a>
+        </div>
+
+        <div id="recent-bookings-list" class="space-y-3">
+          <div class="py-6 text-center text-xs text-slate-400 font-mono">Loading bookings...</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-[#0B1120] border-t border-slate-800 py-6 text-center text-xs font-mono text-slate-500">
+    <p>Bandhu Caretaker System Admin Console • All actions logged</p>
+  </footer>
+
+  <script>
+    async function loadAdminMetrics() {
+      try {
+        const res = await fetch('/api/admin/dashboard-metrics');
+        const data = await res.json();
+
+        if (data.success && data.data) {
+          const m = data.data.metrics;
+          document.getElementById('m-users').textContent = m.totalUsers;
+          document.getElementById('m-customers').textContent = m.totalCustomers;
+          document.getElementById('m-caregivers').textContent = m.totalCaregivers;
+          document.getElementById('m-pending').textContent = m.pendingVerifications;
+          document.getElementById('m-approved').textContent = m.approvedCaregivers;
+          document.getElementById('m-bookings').textContent = m.totalBookings;
+          document.getElementById('m-completed-bookings').textContent = m.completedBookings;
+          document.getElementById('m-revenue').textContent = formatCurrency(m.totalRevenue);
+
+          // Pending Caregivers
+          const pList = document.getElementById('pending-queue-list');
+          if (data.data.recentPendingCaregivers && data.data.recentPendingCaregivers.length > 0) {
+            pList.innerHTML = data.data.recentPendingCaregivers.map(cg => `
+              <div class="p-3.5 rounded-xl bg-[#0F172A] border border-slate-800 flex items-center justify-between gap-3">
+                <div>
+                  <h4 class="text-xs font-bold text-white">${cg.full_name}</h4>
+                  <p class="text-[11px] text-amber-400 font-mono">${cg.service_category} • ${cg.experience_years} yrs exp</p>
+                  <p class="text-[11px] text-slate-400">${cg.qualification || 'N/A'} • ${cg.city || 'India'}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <a href="/admin/caregivers" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs font-mono">
+                    Inspect
+                  </a>
+                </div>
+              </div>
+            `).join('');
+          } else {
+            pList.innerHTML = `<div class="py-6 text-center text-xs font-mono text-slate-500">No pending caregiver approvals in queue.</div>`;
+          }
+
+          // Recent Bookings
+          const bList = document.getElementById('recent-bookings-list');
+          if (data.data.recentBookings && data.data.recentBookings.length > 0) {
+            bList.innerHTML = data.data.recentBookings.map(b => `
+              <div class="p-3.5 rounded-xl bg-[#0F172A] border border-slate-800 flex items-center justify-between gap-3">
+                <div>
+                  <span class="text-[10px] font-mono text-slate-400 font-bold">${b.booking_reference}</span>
+                  <p class="text-xs text-white font-semibold">${b.customer_name} → ${b.caregiver_name}</p>
+                  <p class="text-[11px] text-slate-400 font-mono">${b.service_category} • ${b.service_date}</p>
+                </div>
+                <div class="text-right">
+                  <span class="text-xs font-mono font-bold text-white block">${formatCurrency(b.total_amount)}</span>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-md ${b.booking_status === 'Completed' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-slate-800 text-slate-300'}">${b.booking_status}</span>
+                </div>
+              </div>
+            `).join('');
+          } else {
+            bList.innerHTML = `<div class="py-6 text-center text-xs font-mono text-slate-500">No bookings recorded yet.</div>`;
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load admin metrics:', err);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadAdminMetrics);
+  </script>
+</body>
+</html>
+

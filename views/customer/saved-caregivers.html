@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saved Caregivers - Bandhu Caretaker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="bg-[#FAF9F5] text-[#26332D] flex flex-col min-h-screen">
+
+  <div id="main-navbar"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full space-y-8">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-3xl font-extrabold text-[#26332D]">Saved Caregivers</h1>
+        <p class="text-sm text-[#737D76] mt-1">Your bookmarked healthcare providers for quick reference and booking.</p>
+      </div>
+      <a href="/caregivers" class="btn-secondary text-sm">Discover More</a>
+    </div>
+
+    <div id="saved-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <div class="col-span-full py-12 text-center text-[#737D76]">Loading saved caregivers...</div>
+    </div>
+  </main>
+
+  <footer class="bg-[#1E293B] text-slate-300 mt-auto border-t border-slate-700 py-6 text-center text-xs text-slate-500">
+    <p>© 2026 Bandhu Caretaker. Compassionate Care Platform.</p>
+  </footer>
+
+  <script>
+    async function loadSavedCaregivers() {
+      const grid = document.getElementById('saved-grid');
+      try {
+        const res = await fetch('/api/customer/saved-caregivers');
+        const data = await res.json();
+
+        if (data.success && data.data) {
+          if (data.data.length === 0) {
+            grid.innerHTML = `
+              <div class="col-span-full bg-white rounded-3xl p-12 text-center border border-[#E7EAE6]">
+                <h3 class="text-base font-bold text-[#26332D]">No saved caregivers yet</h3>
+                <p class="text-xs text-[#737D76] mt-1 mb-4">Click the ♥ button on any caregiver card or profile to save them here.</p>
+                <a href="/caregivers" class="btn-primary text-xs">Browse Caregivers</a>
+              </div>
+            `;
+            return;
+          }
+
+          grid.innerHTML = data.data.map(cg => {
+            const photo = cg.profile_photo || '/images/caregivers/elder-caregiver.jpg';
+            const avgRating = parseFloat(cg.average_rating) || 0;
+            const ratingText = avgRating > 0 ? `★ ${avgRating.toFixed(1)} (${cg.review_count})` : 'New';
+
+            return `
+              <div class="bg-white rounded-3xl p-5 border border-[#E7EAE6] shadow-sm hover:shadow-md transition-smooth flex flex-col justify-between">
+                <div>
+                  <div class="relative mb-4">
+                    <img src="${photo}" class="w-full h-44 object-cover rounded-2xl border border-[#E7EAE6]">
+                    <span class="absolute top-3 right-3 text-xs font-semibold px-2.5 py-1 rounded-full ${cg.availability_status === 'available' ? 'badge-available' : 'badge-busy'}">
+                      ${cg.availability_status === 'available' ? 'Available' : 'Busy'}
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-bold text-[#287A57] uppercase">${cg.service_category}</span>
+                    <span class="text-xs font-bold text-amber-600">${ratingText}</span>
+                  </div>
+                  <h3 class="font-bold text-base text-[#26332D]">${cg.full_name}</h3>
+                  <p class="text-xs text-[#737D76] line-clamp-1 mb-2">${cg.qualification || 'Certified Caregiver'}</p>
+                  <p class="text-xs text-[#737D76] mb-3">${cg.experience_years} Years Exp • ${cg.city || 'India'}</p>
+                </div>
+                <div class="pt-4 border-t border-[#E7EAE6] flex items-center justify-between">
+                  <div>
+                    <span class="text-[11px] text-[#737D76]">Rate</span>
+                    <p class="text-sm font-extrabold text-[#26332D]">${formatCurrency(cg.hourly_rate)}<span class="text-xs font-normal text-[#737D76]">/hr</span></p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button onclick="removeSaved(${cg.caregiver_id})" class="p-2 border border-red-200 text-red-600 hover:bg-red-50 rounded-xl transition text-xs font-bold" title="Remove">
+                      ✕
+                    </button>
+                    <a href="/caregivers/${cg.caregiver_id}" class="btn-primary text-xs py-2 px-3">Profile</a>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        grid.innerHTML = `<div class="col-span-full py-12 text-center text-red-500">Failed to load saved caregivers.</div>`;
+      }
+    }
+
+    async function removeSaved(cgId) {
+      try {
+        const res = await fetch(`/api/customer/saved-caregivers/${cgId}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message, 'success');
+          loadSavedCaregivers();
+        } else {
+          showToast(data.message, 'error');
+        }
+      } catch (err) {
+        showToast('Failed to remove caregiver.', 'error');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadSavedCaregivers);
+  </script>
+</body>
+</html>
+

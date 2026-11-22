@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Our Services - Bandhu Caretaker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="bg-[#FAF9F5] text-[#26332D] flex flex-col min-h-screen">
+
+  <div id="main-navbar"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 flex-1 w-full space-y-16">
+    <div class="text-center max-w-3xl mx-auto">
+      <span class="text-xs font-bold uppercase tracking-widest text-[#287A57]">Compassionate Care Services</span>
+      <h1 class="text-4xl font-extrabold text-[#26332D] mt-2 mb-4">Dedicated Support for Every Stage of Life</h1>
+      <p class="text-[#737D76] text-lg leading-relaxed">
+        Whether your family requires assistance for an elderly parent, specialized bedside recovery for a recovering patient, or tender pediatric care for children, Bandhu Caretaker has verified professionals ready to serve.
+      </p>
+    </div>
+
+    <!-- Service 1: Elderly Care -->
+    <div class="bg-white rounded-3xl p-8 sm:p-12 border border-[#E7EAE6] shadow-sm grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+      <div class="md:col-span-6 space-y-4">
+        <span class="px-3 py-1 rounded-full bg-[#EAF4ED] text-[#1E5E43] font-bold text-xs uppercase tracking-wider">Senior Assistance</span>
+        <h2 class="text-3xl font-extrabold text-[#26332D]">Elderly Care</h2>
+        <p class="text-[#737D76] text-base leading-relaxed">
+          Aging gracefully at home requires patience, empathy, and attentive assistance. Our geriatric caregivers help with daily mobility, companionship, memory support, medication reminders, hygiene assistance, and gentle walking routines.
+        </p>
+        <ul class="space-y-2 text-sm text-[#26332D] font-medium">
+          <li class="flex items-center gap-2">✓ Mobility & transfer assistance</li>
+          <li class="flex items-center gap-2">✓ Companion care & active social engagement</li>
+          <li class="flex items-center gap-2">✓ Timely medication & diet schedule supervision</li>
+          <li class="flex items-center gap-2">✓ Gentle physical therapy routine assistance</li>
+        </ul>
+        <div class="pt-4">
+          <a href="/caregivers?category=Elder+Care" class="btn-primary">Find Elderly Caregivers</a>
+        </div>
+      </div>
+      <div class="md:col-span-6 rounded-2xl overflow-hidden aspect-[4/3] bg-slate-100">
+        <img src="/images/caregivers/elder-caregiver.jpg" alt="Elderly Care" class="w-full h-full object-cover">
+      </div>
+    </div>
+
+    <!-- Service 2: Child Care -->
+    <div class="bg-white rounded-3xl p-8 sm:p-12 border border-[#E7EAE6] shadow-sm grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+      <div class="md:col-span-6 md:order-2 space-y-4">
+        <span class="px-3 py-1 rounded-full bg-[#EAF4ED] text-[#1E5E43] font-bold text-xs uppercase tracking-wider">Pediatric & Toddler</span>
+        <h2 class="text-3xl font-extrabold text-[#26332D]">Child Care</h2>
+        <p class="text-[#737D76] text-base leading-relaxed">
+          Nurturing care for your little ones when work or family commitments demand extra hands. Our certified child caregivers are trained in early childhood safety, toddler nutrition schedules, homework guidance, and attentive developmental play.
+        </p>
+        <ul class="space-y-2 text-sm text-[#26332D] font-medium">
+          <li class="flex items-center gap-2">✓ Certified infant and toddler care</li>
+          <li class="flex items-center gap-2">✓ Nutrition, feeding, and hygienic habits</li>
+          <li class="flex items-center gap-2">✓ Cognitive and creative playtime activities</li>
+          <li class="flex items-center gap-2">✓ First-aid certified safety monitoring</li>
+        </ul>
+        <div class="pt-4">
+          <a href="/caregivers?category=Child+Care" class="btn-primary">Find Child Caregivers</a>
+        </div>
+      </div>
+      <div class="md:col-span-6 md:order-1 rounded-2xl overflow-hidden aspect-[4/3] bg-slate-100">
+        <img src="/images/caregivers/child-caregiver.jpg" alt="Child Care" class="w-full h-full object-cover">
+      </div>
+    </div>
+
+    <!-- Service 3: Patient Care -->
+    <div class="bg-white rounded-3xl p-8 sm:p-12 border border-[#E7EAE6] shadow-sm grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+      <div class="md:col-span-6 space-y-4">
+        <span class="px-3 py-1 rounded-full bg-[#EAF4ED] text-[#1E5E43] font-bold text-xs uppercase tracking-wider">Clinical Bedside Care</span>
+        <h2 class="text-3xl font-extrabold text-[#26332D]">Patient Care</h2>
+        <p class="text-[#737D76] text-base leading-relaxed">
+          Specialized home nursing assistance for individuals recuperating from surgeries, acute medical episodes, or chronic illnesses. Trained nursing staff handle vital monitoring, wound dressing, post-operative mobility, and doctor-prescribed medication plans.
+        </p>
+        <ul class="space-y-2 text-sm text-[#26332D] font-medium">
+          <li class="flex items-center gap-2">✓ Vitals recording (BP, blood glucose, SpO2)</li>
+          <li class="flex items-center gap-2">✓ Post-surgical wound care & hygiene</li>
+          <li class="flex items-center gap-2">✓ Rehabilitation and physical recovery support</li>
+          <li class="flex items-center gap-2">✓ Bedside palliative and hospice assistance</li>
+        </ul>
+        <div class="pt-4">
+          <a href="/caregivers?category=Patient+Care" class="btn-primary">Find Patient Caregivers</a>
+        </div>
+      </div>
+      <div class="md:col-span-6 rounded-2xl overflow-hidden aspect-[4/3] bg-slate-100">
+        <img src="/images/caregivers/patient-caregiver.jpg" alt="Patient Care" class="w-full h-full object-cover">
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-[#1E293B] text-slate-300 mt-auto border-t border-slate-700 py-10 text-center text-xs text-slate-500">
+    <p>© 2026 Bandhu Caretaker. Compassionate Care Platform.</p>
+  </footer>
+</body>
+</html>
+

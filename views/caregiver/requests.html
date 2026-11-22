@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Requests - Bandhu Caretaker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="bg-[#FAF9F5] text-[#26332D] flex flex-col min-h-screen">
+
+  <div id="main-navbar"></div>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full space-y-8">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-3xl font-extrabold text-[#26332D]">Booking Requests</h1>
+        <p class="text-sm text-[#737D76] mt-1">Review, accept, or decline pending client care reservations.</p>
+      </div>
+      <a href="/caregiver/bookings" class="btn-secondary text-xs">View Confirmed Sessions</a>
+    </div>
+
+    <div id="requests-list" class="space-y-4">
+      <div class="py-12 text-center text-[#737D76]">Loading requests...</div>
+    </div>
+  </main>
+
+  <footer class="bg-[#1E293B] text-slate-300 mt-auto border-t border-slate-700 py-6 text-center text-xs text-slate-500">
+    <p>© 2026 Bandhu Caretaker. Compassionate Care Platform.</p>
+  </footer>
+
+  <script>
+    async function loadRequests() {
+      const listEl = document.getElementById('requests-list');
+      try {
+        const res = await fetch('/api/bookings/my-bookings?status=Pending');
+        const data = await res.json();
+
+        if (data.success && data.data) {
+          if (data.data.length === 0) {
+            listEl.innerHTML = `
+              <div class="bg-white rounded-3xl p-12 text-center border border-[#E7EAE6]">
+                <h3 class="text-base font-bold text-[#26332D]">No pending booking requests</h3>
+                <p class="text-xs text-[#737D76] mt-1">New requests from clients will appear here in real time.</p>
+              </div>
+            `;
+            return;
+          }
+
+          listEl.innerHTML = data.data.map(b => `
+            <div class="bg-white rounded-3xl p-6 border border-[#E7EAE6] shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+              <div class="flex items-start gap-4">
+                <img src="${b.customer_photo || '/images/caregivers/elder-caregiver.jpg'}" class="w-16 h-16 rounded-2xl object-cover border border-[#E7EAE6]">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-mono font-bold text-[#737D76]">${b.booking_reference}</span>
+                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full badge-pending">Pending Response</span>
+                  </div>
+                  <h3 class="text-lg font-bold text-[#26332D]">${b.customer_name}</h3>
+                  <p class="text-xs text-[#287A57] font-semibold">${b.service_category} • ${b.duration_hours} Hours Duration</p>
+                  <p class="text-xs text-[#737D76]">Requested Schedule: <strong class="text-[#26332D]">${b.service_date}</strong> at <strong class="text-[#26332D]">${b.service_time}</strong></p>
+                  <p class="text-xs text-[#737D76]">Dispatch Address: ${b.service_address}</p>
+                  ${b.special_notes ? `<p class="text-xs text-[#26332D] bg-[#FAF9F5] p-2.5 rounded-xl border border-[#E7EAE6]">Client Instructions: "${b.special_notes}"</p>` : ''}
+                </div>
+              </div>
+
+              <div class="flex md:flex-col items-center md:items-end justify-between w-full md:w-auto pt-4 md:pt-0 border-t md:border-t-0 border-[#E7EAE6] gap-3">
+                <div class="text-left md:text-right">
+                  <span class="text-[11px] text-[#737D76]">Booking Value</span>
+                  <p class="text-lg font-black text-[#287A57]">${formatCurrency(b.total_amount)}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="acceptRequest(${b.id})" class="btn-primary text-xs py-2 px-4">Accept</button>
+                  <button onclick="rejectRequest(${b.id})" class="px-3 py-2 bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 rounded-xl text-xs font-bold transition">Decline</button>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        }
+      } catch (err) {
+        listEl.innerHTML = `<div class="py-12 text-center text-red-500">Failed to load requests.</div>`;
+      }
+    }
+
+    async function acceptRequest(id) {
+      try {
+        const res = await fetch(`/api/bookings/${id}/accept`, { method: 'PUT' });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message, 'success');
+          loadRequests();
+        } else {
+          showToast(data.message, 'error');
+        }
+      } catch (err) {
+        showToast('Failed to accept booking.', 'error');
+      }
+    }
+
+    async function rejectRequest(id) {
+      const reason = prompt('Specify a brief reason for declining (optional):');
+      if (reason === null) return;
+      try {
+        const res = await fetch(`/api/bookings/${id}/reject`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message, 'success');
+          loadRequests();
+        } else {
+          showToast(data.message, 'error');
+        }
+      } catch (err) {
+        showToast('Failed to reject booking.', 'error');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadRequests);
+  </script>
+</body>
+</html>
+

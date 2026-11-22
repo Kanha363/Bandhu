@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Profile - Bandhu Caretaker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="bg-[#FAF9F5] text-[#26332D] flex flex-col min-h-screen">
+
+  <div id="main-navbar"></div>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full space-y-8">
+    <div>
+      <h1 class="text-3xl font-extrabold text-[#26332D]">Account Settings</h1>
+      <p class="text-sm text-[#737D76] mt-1">Manage your personal profile, dispatch contact details, and password.</p>
+    </div>
+
+    <!-- Profile Photo & Basic Card -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#E7EAE6] shadow-sm space-y-6">
+      <h2 class="text-xl font-bold text-[#26332D]">Profile Photo</h2>
+      <div class="flex flex-col sm:flex-row items-center gap-6">
+        <div class="relative">
+          <img id="avatar-preview" src="/images/caregivers/elder-caregiver.jpg" class="w-24 h-24 rounded-full object-cover border-2 border-[#E7EAE6] shadow-sm">
+        </div>
+        <div class="space-y-2 text-center sm:text-left">
+          <label class="btn-secondary text-xs cursor-pointer">
+            <span>Upload New Photo</span>
+            <input type="file" id="photo-upload-input" accept="image/*" class="hidden">
+          </label>
+          <p class="text-xs text-[#737D76]">Allowed formats: JPG, PNG, WebP (Max 5MB)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Personal & Address Info Form -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#E7EAE6] shadow-sm space-y-6">
+      <h2 class="text-xl font-bold text-[#26332D]">Personal & Address Information</h2>
+
+      <form id="profile-form" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-[#737D76] mb-1">Full Name</label>
+            <input type="text" id="prof-name" required class="w-full px-4 py-2.5 bg-[#FAF9F5] border border-[#E7EAE6] rounded-xl text-sm focus:outline-none focus:border-[#287A57]">
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-[#737D76] mb-1">Email Address</label>
+            <input type="email" id="prof-email" disabled class="w-full px-4 py-2.5 bg-slate-100 border border-[#E7EAE6] rounded-xl text-sm text-slate-500 cursor-not-allowed">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-[#737D76] mb-1">Mobile Number</label>
+            <input type="tel" id="prof-mobile" required class="w-full px-4 py-2.5 bg-[#FAF9F5] border border-[#E7EAE6] rounded-xl text-sm focus:outline-none focus:border-[#287A57]">
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-[#737D76] mb-1">Emergency Contact Number</label>
+            <input type="tel" id="prof-emergency" placeholder="+91..." class="w-full px-4 py-2.5 bg-[#FAF9F5] border border-[#E7EAE6] rounded-xl text-sm focus:outline-none focus:border-[#287A57]">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-[#737D76] mb-1">Default Care Service Address</label>
+          <textarea id="prof-address" rows="2" placeholder="Street, apartment, landmark..." class="w-full px-4 py-2.5 bg-[#FAF9F5] border border-[#E7EAE6] rounded-xl text-sm focus:outline-none focus:border-[#287A57]"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-[#737D76] mb-1">City</label>
+            <input type="text" id="prof-city" class="w-full px-4 py-2.5 bg-[#FAF9F5] border border-[#E7EAE6] rounded-xl text-sm focus:outline-none focus:border-[#287A57]">
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-[#737D76] mb-1">State</label>
+            <input type="text" id="prof-state" class="w-full px-4 py-2.5 bg-[#FAF9F5] border border-[#E7EAE6] rounded-xl text-sm focus:outline-none focus:border-[#287A57]">
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button type="submit" class="btn-primary py-2.5 px-6 text-sm font-bold">Save Profile Changes</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Change Password Form -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#E7EAE6] shadow-sm space-y-6">
+      <h2 class="text-xl font-bold text-[#26332D]">Security & Password</h2>
+
+      <form id="password-form" class="space-y-4 max-w-md">
+        <div>
+          <label class="block text-xs font-bold uppercase text-[#737D76] mb-1">Current Password</label>
+          <input type="password" id="current-pwd" required class="w-full px-4 py-2.5 bg-[#FAF9F5] border border-[#E7EAE6] rounded-xl text-sm focus:outline-none focus:border-[#287A57]">
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-[#737D76] mb-1">New Password</label>
+          <input type="password" id="new-pwd" required minlength="6" class="w-full px-4 py-2.5 bg-[#FAF9F5] border border-[#E7EAE6] rounded-xl text-sm focus:outline-none focus:border-[#287A57]">
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-[#737D76] mb-1">Confirm New Password</label>
+          <input type="password" id="confirm-pwd" required minlength="6" class="w-full px-4 py-2.5 bg-[#FAF9F5] border border-[#E7EAE6] rounded-xl text-sm focus:outline-none focus:border-[#287A57]">
+        </div>
+
+        <button type="submit" class="btn-secondary py-2.5 px-6 text-sm font-bold">Update Password</button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="bg-[#1E293B] text-slate-300 mt-auto border-t border-slate-700 py-6 text-center text-xs text-slate-500">
+    <p>© 2026 Bandhu Caretaker. Compassionate Care Platform.</p>
+  </footer>
+
+  <script>
+    async function loadProfile() {
+      try {
+        const res = await fetch('/api/customer/profile');
+        const data = await res.json();
+        if (data.success && data.data) {
+          const u = data.data;
+          document.getElementById('prof-name').value = u.full_name || '';
+          document.getElementById('prof-email').value = u.email || '';
+          document.getElementById('prof-mobile').value = u.mobile_number || '';
+          document.getElementById('prof-address').value = u.address || '';
+          document.getElementById('prof-city').value = u.city || '';
+          document.getElementById('prof-state').value = u.state || '';
+          document.getElementById('prof-emergency').value = u.emergency_contact || '';
+
+          if (u.profile_photo) {
+            document.getElementById('avatar-preview').src = u.profile_photo;
+          }
+        }
+      } catch (err) {
+        showToast('Failed to load profile.', 'error');
+      }
+    }
+
+    // Photo Upload
+    document.getElementById('photo-upload-input').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const formData = new FormData();
+      formData.append('photo', file);
+
+      try {
+        const res = await fetch('/api/customer/upload-photo', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('avatar-preview').src = data.photoUrl;
+          showToast('Profile photo updated!', 'success');
+        } else {
+          showToast(data.message, 'error');
+        }
+      } catch (err) {
+        showToast('Photo upload failed.', 'error');
+      }
+    });
+
+    // Save Profile
+    document.getElementById('profile-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        full_name: document.getElementById('prof-name').value.trim(),
+        mobile_number: document.getElementById('prof-mobile').value.trim(),
+        address: document.getElementById('prof-address').value.trim(),
+        city: document.getElementById('prof-city').value.trim(),
+        state: document.getElementById('prof-state').value.trim(),
+        emergency_contact: document.getElementById('prof-emergency').value.trim()
+      };
+
+      try {
+        const res = await fetch('/api/customer/profile', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message, 'success');
+        } else {
+          showToast(data.message, 'error');
+        }
+      } catch (err) {
+        showToast('Failed to save profile.', 'error');
+      }
+    });
+
+    // Update Password
+    document.getElementById('password-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const current_password = document.getElementById('current-pwd').value;
+      const new_password = document.getElementById('new-pwd').value;
+      const confirm_password = document.getElementById('confirm-pwd').value;
+
+      if (new_password !== confirm_password) {
+        showToast('New passwords do not match.', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/customer/change-password', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ current_password, new_password, confirm_password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message, 'success');
+          document.getElementById('password-form').reset();
+        } else {
+          showToast(data.message, 'error');
+        }
+      } catch (err) {
+        showToast('Failed to change password.', 'error');
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', loadProfile);
+  </script>
+</body>
+</html>
+

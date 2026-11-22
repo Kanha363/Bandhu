@@ -1,0 +1,35 @@
+{
+  "name": "bandhu-caretaker",
+  "version": "1.0.0",
+  "description": "Bandhu Caretaker - Complete Caretaker & Nurse Booking Platform",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js",
+    "seed": "node src/config/seed.js",
+    "test": "node test/suite.js"
+  },
+  "keywords": [
+    "caretaker",
+    "nursing",
+    "elderly-care",
+    "child-care",
+    "patient-care",
+    "healthcare-marketplace"
+  ],
+  "author": "Bandhu Caretaker Team",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^11.8.1",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1",
+    "nodemailer": "^10.6.0",
+    "socket.io": "^4.8.1"
+  }
+}

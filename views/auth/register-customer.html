@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Registration - Bandhu Caretaker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="bg-[#FAF9F5] text-[#26332D] flex flex-col min-h-screen">
+
+  <div id="main-navbar"></div>
+
+  <main class="flex-1 flex items-center justify-center p-4 sm:p-6 my-8">
+    <div class="max-w-md w-full bg-white rounded-3xl p-8 sm:p-10 border border-[#E7EAE6] shadow-sm space-y-6">
+      <div class="text-center space-y-1">
+        <h1 class="text-3xl font-extrabold text-[#26332D]">Create Account</h1>
+        <p class="text-sm text-[#737D76]">Register as a customer to book verified caregivers</p>
+      </div>
+
+      <div id="error-banner" class="hidden p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-medium"></div>
+
+      <form id="register-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-[#737D76] mb-1">Full Name *</label>
+          <input type="text" id="full_name" required placeholder="e.g. Aarav Sharma" class="w-full px-4 py-3 bg-[#FAF9F5] border border-[#E7EAE6] rounded-xl text-sm focus:outline-none focus:border-[#287A57] focus:bg-white transition">
+        </div>
+
+        <!-- Email Address & Gmail Verification Section -->
+        <div>
+          <label class="block text-xs font-bold uppercase text-[#737D76] mb-1">Gmail / Email Address *</label>
+          <div class="flex gap-2">
+            <input type="email" id="email" required placeholder="name@gmail.com" class="flex-1 px-4 py-3 bg-[#FAF9F5] border border-[#E7EAE6] rounded-xl text-sm focus:outline-none focus:border-[#287A57] focus:bg-white transition">
+            <button type="button" id="send-code-btn" class="btn-secondary px-4 py-3 text-xs font-bold whitespace-nowrap shadow-sm flex items-center gap-1.5">
+              <span id="send-code-btn-text">Send Code</span>
+            </button>
+          </div>
+          <p id="email-help" class="text-[11px] text-[#737D76] mt-1">We will send a 6-digit verification code to your Gmail / email inbox.</p>
+        </div>
+
+        <!-- Verification Code Input Section (Hidden initially) -->
+        <div id="verification-section" class="hidden p-4 rounded-2xl bg-[#EAF4ED]/70 border border-[#c2e2ce] space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#1E5E43] flex items-center gap-1.5">
+              <span>✉️</span>
+              <span>Enter 6-Digit Email Code</span>
+            </span>
+            <span id="code-timer-badge" class="text-xs font-semibold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">
+              Expires in <span id="code-timer-seconds">05:00</span>
+            </span>
+          </div>
+
+          <div class="flex gap-2">
+            <input type="text" id="code_input" maxlength="6" inputmode="numeric" placeholder="• • • • • •" class="flex-1 px-4 py-2.5 bg-white border border-[#E7EAE6] rounded-xl text-center text-lg font-black tracking-widest text-[#26332D] focus:outline-none focus:border-[#287A57]">
+            <button type="button" id="verify-code-btn" class="btn-primary px-5 py-2.5 text-xs font-bold shadow-sm whitespace-nowrap">
+              Verify Code
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between text-xs pt-1">
+            <span id="code-status-msg" class="text-[#737D76]">Code sent to email</span>
+            <button type="button" id="resend-code-btn" disabled class="text-[#287A57] font-bold disabled:text-[#737D76] disabled:cursor-not-allowed hover:underline">
+              Resend Code <span id="cooldown-timer-text">(30s)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Verified Email Status Banner -->
+        <div id="email-verified-banner" class="hidden p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs">✓</span>
+            <span>Email <span id="verified-email-display"></span> Verified</span>
+          </div>
+          <button type="button" id="change-email-btn" class="text-xs text-[#287A57] hover:underline font-semibold">
+            Change
+          </button>
+        </div>
+
+        <!-- Mobile Number (Standard Indian Mobile Input) -->
+        <div>
+          <label class="block text-xs font-bold uppercase text-[#737D76] mb-1">Mobile Number (10-Digit Indian Mobile) *</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-3.5 text-sm font-semibold text-[#737D76] pointer-events-none">+91</span>
+            <input type="tel" id="mobile_number" required maxlength="10" placeholder="98765 43210" class="w-full pl-12 pr-4 py-3 bg-[#FAF9F5] border border-[#E7EAE6] rounded-xl text-sm focus:outline-none focus:border-[#287A57] focus:bg-white transition font-mono tracking-wider">
+          </div>
+          <p class="text-[11px] text-[#737D76] mt-1">For urgent caregiver booking updates and coordination.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-[#737D76] mb-1">Password *</label>
+          <input type="password" id="password" required minlength="6" placeholder="At least 6 characters" class="w-full px-4 py-3 bg-[#FAF9F5] border border-[#E7EAE6] rounded-xl text-sm focus:outline-none focus:border-[#287A57] focus:bg-white transition">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-[#737D76] mb-1">Confirm Password *</label>
+          <input type="password" id="confirm_password" required minlength="6" placeholder="Repeat password" class="w-full px-4 py-3 bg-[#FAF9F5] border border-[#E7EAE6] rounded-xl text-sm focus:outline-none focus:border-[#287A57] focus:bg-white transition">
+        </div>
+
+        <button type="submit" id="submit-btn" class="btn-primary w-full py-3.5 text-sm font-bold shadow-sm">
+          Register Customer Account
+        </button>
+      </form>
+
+      <div class="pt-4 border-t border-[#E7EAE6] text-center space-y-2">
+        <p class="text-xs text-[#737D76]">
+          Already have an account? <a href="/login" class="text-[#287A57] font-bold hover:underline">Log in here</a>
+        </p>
+        <p class="text-xs text-[#737D76]">
+          Are you a healthcare caregiver? <a href="/register-caregiver" class="text-[#287A57] font-bold hover:underline">Register as Caregiver</a>
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-[#1E293B] text-slate-300 mt-auto border-t border-slate-700 py-6 text-center text-xs text-slate-500">
+    <p>© 2026 Bandhu Caretaker. Compassionate Care Platform.</p>
+  </footer>
+
+  <script>
+    let verificationToken = null;
+    let isEmailVerified = false;
+    let cooldownTimer = null;
+    let expirationTimer = null;
+    let cooldownRemaining = 0;
+    let expirationRemaining = 0;
+
+    const emailInput = document.getElementById('email');
+    const sendCodeBtn = document.getElementById('send-code-btn');
+    const sendCodeBtnText = document.getElementById('send-code-btn-text');
+    const verificationSection = document.getElementById('verification-section');
+    const codeInput = document.getElementById('code_input');
+    const verifyCodeBtn = document.getElementById('verify-code-btn');
+    const resendCodeBtn = document.getElementById('resend-code-btn');
+    const cooldownTimerText = document.getElementById('cooldown-timer-text');
+    const codeTimerSeconds = document.getElementById('code-timer-seconds');
+    const codeStatusMsg = document.getElementById('code-status-msg');
+    const emailVerifiedBanner = document.getElementById('email-verified-banner');
+    const verifiedEmailDisplay = document.getElementById('verified-email-display');
+    const changeEmailBtn = document.getElementById('change-email-btn');
+    const mobileInput = document.getElementById('mobile_number');
+    const errBanner = document.getElementById('error-banner');
+
+    function cleanPhone(val) {
+      return (val || '').replace(/[\s\-\(\)\+]/g, '').replace(/^91/, '').replace(/^0/, '');
+    }
+
+    mobileInput.addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+    });
+
+    codeInput.addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
+    });
+
+    emailInput.addEventListener('input', () => {
+      if (isEmailVerified) {
+        resetVerificationState();
+      }
+    });
+
+    function resetVerificationState() {
+      verificationToken = null;
+      isEmailVerified = false;
+      emailInput.disabled = false;
+      sendCodeBtn.classList.remove('hidden');
+      verificationSection.classList.add('hidden');
+      emailVerifiedBanner.classList.add('hidden');
+      clearInterval(cooldownTimer);
+      clearInterval(expirationTimer);
+    }
+
+    changeEmailBtn.addEventListener('click', () => {
+      resetVerificationState();
+      emailInput.focus();
+    });
+
+    // 1. Send / Resend Email Verification Code
+    async function handleSendCode() {
+      errBanner.classList.add('hidden');
+      const email = emailInput.value.trim().toLowerCase();
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errBanner.textContent = 'Please enter a valid Gmail / Email address.';
+        errBanner.classList.remove('hidden');
+        emailInput.focus();
+        return;
+      }
+
+      sendCodeBtn.disabled = true;
+      resendCodeBtn.disabled = true;
+      sendCodeBtnText.textContent = 'Sending...';
+
+      try {
+        const res = await fetch('/api/auth/send-verification-code', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          showToast(data.message, 'success');
+          verificationSection.classList.remove('hidden');
+          codeStatusMsg.textContent = `Code sent to ${email}`;
+          codeInput.value = '';
+          codeInput.focus();
+
+          // 30s Cooldown
+          startCooldown(data.cooldownSeconds || 30);
+          // 5-minute Expiration
+          startExpirationTimer(data.expiresInSeconds || 300);
+        } else {
+          errBanner.textContent = data.message || 'Failed to send verification code.';
+          errBanner.classList.remove('hidden');
+          sendCodeBtn.disabled = false;
+          sendCodeBtnText.textContent = 'Send Code';
+        }
+      } catch (err) {
+        errBanner.textContent = 'Network error while requesting verification code. Please try again.';
+        errBanner.classList.remove('hidden');
+        sendCodeBtn.disabled = false;
+        sendCodeBtnText.textContent = 'Send Code';
+      }
+    }
+
+    sendCodeBtn.addEventListener('click', handleSendCode);
+    resendCodeBtn.addEventListener('click', handleSendCode);
+
+    function startCooldown(seconds) {
+      clearInterval(cooldownTimer);
+      cooldownRemaining = seconds;
+      resendCodeBtn.disabled = true;
+      cooldownTimerText.textContent = `(${cooldownRemaining}s)`;
+
+      cooldownTimer = setInterval(() => {
+        cooldownRemaining--;
+        if (cooldownRemaining <= 0) {
+          clearInterval(cooldownTimer);
+          resendCodeBtn.disabled = false;
+          cooldownTimerText.textContent = '';
+          sendCodeBtn.disabled = false;
+          sendCodeBtnText.textContent = 'Resend Code';
+        } else {
+          cooldownTimerText.textContent = `(${cooldownRemaining}s)`;
+        }
+      }, 1000);
+    }
+
+    function startExpirationTimer(seconds) {
+      clearInterval(expirationTimer);
+      expirationRemaining = seconds;
+
+      function renderTime(sec) {
+        const m = Math.floor(sec / 60).toString().padStart(2, '0');
+        const s = (sec % 60).toString().padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      codeTimerSeconds.textContent = renderTime(expirationRemaining);
+
+      expirationTimer = setInterval(() => {
+        expirationRemaining--;
+        if (expirationRemaining <= 0) {
+          clearInterval(expirationTimer);
+          codeTimerSeconds.textContent = 'Expired';
+          codeTimerSeconds.classList.add('text-red-700');
+          showToast('Verification code has expired. Please click Resend Code.', 'error');
+        } else {
+          codeTimerSeconds.textContent = renderTime(expirationRemaining);
+        }
+      }, 1000);
+    }
+
+    // 2. Verify Email Code
+    verifyCodeBtn.addEventListener('click', async () => {
+      errBanner.classList.add('hidden');
+      const email = emailInput.value.trim().toLowerCase();
+      const code = codeInput.value.trim();
+
+      if (!code || code.length !== 6) {
+        errBanner.textContent = 'Please enter the 6-digit verification code received on your email.';
+        errBanner.classList.remove('hidden');
+        codeInput.focus();
+        return;
+      }
+
+      verifyCodeBtn.disabled = true;
+      verifyCodeBtn.textContent = 'Verifying...';
+
+      try {
+        const res = await fetch('/api/auth/verify-code', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, code })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          showToast(data.message, 'success');
+          verificationToken = data.verification_token;
+          isEmailVerified = true;
+
+          // Update UI to Verified State
+          clearInterval(cooldownTimer);
+          clearInterval(expirationTimer);
+          verificationSection.classList.add('hidden');
+          sendCodeBtn.classList.add('hidden');
+          emailInput.disabled = true;
+
+          verifiedEmailDisplay.textContent = email;
+          emailVerifiedBanner.classList.remove('hidden');
+        } else {
+          errBanner.textContent = data.message || 'Verification failed.';
+          errBanner.classList.remove('hidden');
+        }
+      } catch (err) {
+        errBanner.textContent = 'Connection error during verification.';
+        errBanner.classList.remove('hidden');
+      } finally {
+        verifyCodeBtn.disabled = false;
+        verifyCodeBtn.textContent = 'Verify Code';
+      }
+    });
+
+    // 3. Register Customer Form Submission
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById('submit-btn');
+      errBanner.classList.add('hidden');
+
+      const full_name = document.getElementById('full_name').value.trim();
+      const email = emailInput.value.trim().toLowerCase();
+      const rawMobile = mobileInput.value.trim();
+      const mobile_number = cleanPhone(rawMobile);
+      const password = document.getElementById('password').value;
+      const confirm_password = document.getElementById('confirm_password').value;
+
+      if (!isEmailVerified || !verificationToken) {
+        errBanner.textContent = 'Please verify your Gmail / Email address before submitting registration.';
+        errBanner.classList.remove('hidden');
+        if (verificationSection.classList.contains('hidden')) {
+          handleSendCode();
+        } else {
+          codeInput.focus();
+        }
+        return;
+      }
+
+      if (!mobile_number || !/^[6-9]\d{9}$/.test(mobile_number)) {
+        errBanner.textContent = 'Please enter a valid 10-digit Indian mobile number.';
+        errBanner.classList.remove('hidden');
+        mobileInput.focus();
+        return;
+      }
+
+      if (password !== confirm_password) {
+        errBanner.textContent = 'Passwords do not match.';
+        errBanner.classList.remove('hidden');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Creating account...';
+
+      try {
+        const res = await fetch('/api/auth/register-customer', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            full_name,
+            email,
+            mobile_number,
+            password,
+            confirm_password,
+            verification_token: verificationToken
+          })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          showToast(data.message, 'success');
+          setTimeout(() => window.location.href = data.redirectUrl || '/customer/dashboard', 800);
+        } else {
+          errBanner.textContent = data.message || 'Registration failed.';
+          errBanner.classList.remove('hidden');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Register Customer Account';
+        }
+      } catch (err) {
+        errBanner.textContent = 'Connection error. Please try again.';
+        errBanner.classList.remove('hidden');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Register Customer Account';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Caregiver Chats - Bandhu Caretaker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="bg-[#FAF9F5] text-[#26332D] flex flex-col min-h-screen">
+
+  <div id="main-navbar"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full flex flex-col">
+    <div class="mb-4">
+      <h1 class="text-2xl font-extrabold text-[#26332D]">Client Conversations</h1>
+      <p class="text-xs text-[#737D76]">Real-time inquiries and coordination with families and clients.</p>
+    </div>
+
+    <!-- Chat Card -->
+    <div class="bg-white rounded-3xl border border-[#E7EAE6] shadow-sm flex-1 flex flex-col md:flex-row overflow-hidden min-h-[560px] max-h-[720px]">
+      <!-- Left Pane: Conversations -->
+      <div class="w-full md:w-80 lg:w-96 border-b md:border-b-0 md:border-r border-[#E7EAE6] flex flex-col bg-[#FAF9F5]/50">
+        <div class="p-4 border-b border-[#E7EAE6]">
+          <input type="text" id="filter-convs-input" placeholder="Search conversations..." class="w-full px-3.5 py-2 bg-white border border-[#E7EAE6] rounded-xl text-xs focus:outline-none focus:border-[#287A57]">
+        </div>
+
+        <div id="conversations-list" class="flex-1 overflow-y-auto divide-y divide-[#E7EAE6]">
+          <div class="p-8 text-center text-xs text-[#737D76]">Loading client chats...</div>
+        </div>
+      </div>
+
+      <!-- Right Pane: Active Thread -->
+      <div id="chat-thread-container" class="flex-1 flex flex-col bg-white">
+        <!-- Thread Header -->
+        <div id="thread-header" class="p-4 border-b border-[#E7EAE6] flex items-center justify-between bg-white">
+          <div class="flex items-center gap-3">
+            <img id="partner-photo" src="/images/caregivers/elder-caregiver.jpg" class="w-10 h-10 rounded-full object-cover border border-[#E7EAE6]">
+            <div>
+              <h3 id="partner-name" class="font-bold text-sm text-[#26332D]">Select a conversation</h3>
+              <p id="partner-meta" class="text-[11px] text-[#737D76]">Secure Client Communication</p>
+            </div>
+          </div>
+          <div id="privacy-pill" class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+            🔒 Contact Masking Active (Pre-Booking)
+          </div>
+        </div>
+
+        <!-- Messages Area -->
+        <div id="messages-container" class="flex-1 p-6 overflow-y-auto space-y-4 bg-[#FAF9F5]/30">
+          <div class="h-full flex items-center justify-center text-xs text-[#737D76]">
+            Select a conversation to review client messages and respond.
+          </div>
+        </div>
+
+        <!-- Message Input Bar -->
+        <form id="message-form" class="p-4 border-t border-[#E7EAE6] bg-white flex items-center gap-3">
+          <input type="text" id="message-input" disabled placeholder="Type your professional response..." class="flex-1 px-4 py-2.5 bg-[#FAF9F5] border border-[#E7EAE6] rounded-xl text-sm focus:outline-none focus:border-[#287A57] focus:bg-white transition disabled:bg-slate-100">
+          <button type="submit" id="send-msg-btn" disabled class="btn-primary py-2.5 px-5 text-sm font-bold disabled:opacity-50">
+            Send
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-[#1E293B] text-slate-300 mt-auto border-t border-slate-700 py-4 text-center text-xs text-slate-500">
+    <p>© 2026 Bandhu Caretaker. Real-time Communication.</p>
+  </footer>
+
+  <script>
+    let activeConversationId = null;
+    let conversations = [];
+
+    async function loadConversations() {
+      try {
+        const res = await fetch('/api/chat/conversations');
+        const data = await res.json();
+        const listEl = document.getElementById('conversations-list');
+
+        if (data.success && data.data) {
+          conversations = data.data;
+
+          if (conversations.length === 0) {
+            listEl.innerHTML = `<div class="p-8 text-center text-xs text-[#737D76]">No active conversations yet. Inquiries will appear here.</div>`;
+            return;
+          }
+
+          listEl.innerHTML = conversations.map(c => `
+            <div onclick="selectConversation(${c.id})" class="p-4 hover:bg-white cursor-pointer transition flex items-start gap-3 ${activeConversationId === c.id ? 'bg-white border-l-4 border-[#287A57]' : ''}" data-id="${c.id}">
+              <img src="${c.partner_photo || '/images/caregivers/elder-caregiver.jpg'}" class="w-11 h-11 rounded-full object-cover border border-[#E7EAE6] flex-shrink-0">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between mb-1">
+                  <h4 class="font-bold text-xs text-[#26332D] truncate">${c.partner_name}</h4>
+                  <span class="text-[10px] text-[#737D76]">${c.last_message_time ? new Date(c.last_message_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</span>
+                </div>
+                <p class="text-xs text-[#737D76] truncate">${c.last_message || 'New client inquiry'}</p>
+                <div class="flex items-center justify-between mt-1">
+                  <span class="text-[10px] font-semibold text-[#737D76]">Client</span>
+                  ${c.unread_count > 0 ? `<span class="bg-[#287A57] text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">${c.unread_count}</span>` : ''}
+                </div>
+              </div>
+            </div>
+          `).join('');
+
+          if (!activeConversationId && conversations.length > 0) {
+            selectConversation(conversations[0].id);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load conversations:', err);
+      }
+    }
+
+    async function selectConversation(id) {
+      activeConversationId = id;
+
+      document.querySelectorAll('#conversations-list > div').forEach(el => {
+        if (parseInt(el.dataset.id, 10) === id) {
+          el.className = 'p-4 bg-white border-l-4 border-[#287A57] cursor-pointer transition flex items-start gap-3';
+        } else {
+          el.className = 'p-4 hover:bg-white cursor-pointer transition flex items-start gap-3';
+        }
+      });
+
+      if (socketInstance) {
+        socketInstance.emit('join_conversation', id);
+      }
+
+      await loadMessages(id);
+    }
+
+    async function loadMessages(id) {
+      try {
+        const res = await fetch(`/api/chat/conversations/${id}/messages`);
+        const data = await res.json();
+
+        if (data.success && data.data) {
+          const d = data.data;
+
+          document.getElementById('partner-name').textContent = d.partner.name;
+          document.getElementById('partner-meta').textContent = d.isBookingConfirmed
+            ? '✓ Confirmed Client Care Session'
+            : 'Pre-Booking Inquiry (Contact Masked)';
+
+          if (d.partner.photo) {
+            document.getElementById('partner-photo').src = d.partner.photo;
+          }
+
+          const privacyPill = document.getElementById('privacy-pill');
+          if (!d.isBookingConfirmed) {
+            privacyPill.classList.remove('hidden');
+          } else {
+            privacyPill.classList.add('hidden');
+          }
+
+          document.getElementById('message-input').disabled = false;
+          document.getElementById('send-msg-btn').disabled = false;
+
+          renderMessages(d.messages);
+        }
+      } catch (err) {
+        console.error('Failed to load messages:', err);
+      }
+    }
+
+    function renderMessages(messages) {
+      const container = document.getElementById('messages-container');
+      if (messages.length === 0) {
+        container.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-[#737D76]">No messages yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = messages.map(m => {
+        const isMe = currentUser && m.sender_id === currentUser.id;
+        const time = new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        return `
+          <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+            <div class="max-w-[75%] rounded-2xl px-4 py-2.5 text-xs sm:text-sm ${isMe ? 'bg-[#287A57] text-white rounded-tr-none' : 'bg-white border border-[#E7EAE6] text-[#26332D] rounded-tl-none'} shadow-sm">
+              <p class="leading-relaxed break-words">${m.message_text}</p>
+            </div>
+            <span class="text-[10px] text-[#737D76] mt-1 px-1">${time}</span>
+          </div>
+        `;
+      }).join('');
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    document.getElementById('message-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeConversationId) return;
+
+      const input = document.getElementById('message-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+
+      try {
+        const res = await fetch(`/api/chat/conversations/${activeConversationId}/messages`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message_text: text })
+        });
+        const data = await res.json();
+        if (data.success) {
+          loadMessages(activeConversationId);
+          loadConversations();
+        } else {
+          showToast(data.message, 'error');
+        }
+      } catch (err) {
+        showToast('Failed to send message.', 'error');
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadConversations();
+
+      if (typeof io !== 'undefined') {
+        const checkSocket = setInterval(() => {
+          if (socketInstance) {
+            clearInterval(checkSocket);
+            socketInstance.on('new_message', (msg) => {
+              if (activeConversationId === msg.conversation_id) {
+                loadMessages(activeConversationId);
+              }
+              loadConversations();
+            });
+          }
+        }, 300);
+      }
+    });
+  </script>
+</body>
+</html>
+

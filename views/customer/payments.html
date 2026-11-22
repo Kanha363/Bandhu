@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Payments - Bandhu Caretaker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="bg-[#FAF9F5] text-[#26332D] flex flex-col min-h-screen">
+
+  <div id="main-navbar"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full space-y-8">
+    <div>
+      <h1 class="text-3xl font-extrabold text-[#26332D]">Payment History</h1>
+      <p class="text-sm text-[#737D76] mt-1">Review your invoices, payment receipts, and transaction references.</p>
+    </div>
+
+    <!-- Development Notice -->
+    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-center gap-3">
+      <span class="text-base font-bold">ℹ</span>
+      <span>Development Gateway Active: All transactions run through sandbox simulation. Razorpay / Stripe credentials can be plugged in via .env anytime.</span>
+    </div>
+
+    <!-- Payments Table Card -->
+    <div class="bg-white rounded-3xl border border-[#E7EAE6] shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-[#FAF9F5] text-xs font-bold uppercase text-[#737D76] border-b border-[#E7EAE6]">
+            <tr>
+              <th class="px-6 py-4">Transaction ID</th>
+              <th class="px-6 py-4">Booking Ref</th>
+              <th class="px-6 py-4">Caregiver</th>
+              <th class="px-6 py-4">Amount</th>
+              <th class="px-6 py-4">Method</th>
+              <th class="px-6 py-4">Status</th>
+              <th class="px-6 py-4">Date</th>
+            </tr>
+          </thead>
+          <tbody id="payments-tbody" class="divide-y divide-[#E7EAE6]">
+            <tr>
+              <td colspan="7" class="px-6 py-10 text-center text-[#737D76]">Loading payment transactions...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-[#1E293B] text-slate-300 mt-auto border-t border-slate-700 py-6 text-center text-xs text-slate-500">
+    <p>© 2026 Bandhu Caretaker. Compassionate Care Platform.</p>
+  </footer>
+
+  <script>
+    async function loadPayments() {
+      const tbody = document.getElementById('payments-tbody');
+      try {
+        const res = await fetch('/api/payments/customer');
+        const data = await res.json();
+
+        if (data.success && data.data) {
+          if (data.data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-10 text-center text-[#737D76]">No payment transactions found.</td></tr>`;
+            return;
+          }
+
+          tbody.innerHTML = data.data.map(p => {
+            const statusBadge = p.payment_status === 'Paid'
+              ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Paid</span>'
+              : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">Pending</span>';
+
+            return `
+              <tr class="hover:bg-[#FAF9F5]/50 transition">
+                <td class="px-6 py-4 font-mono font-bold text-xs text-[#26332D]">${p.transaction_id}</td>
+                <td class="px-6 py-4 font-mono text-xs text-[#737D76]">${p.booking_reference}</td>
+                <td class="px-6 py-4 font-semibold text-[#26332D]">${p.caregiver_name}</td>
+                <td class="px-6 py-4 font-extrabold text-[#26332D]">${formatCurrency(p.amount)}</td>
+                <td class="px-6 py-4 text-xs text-[#737D76]">${p.payment_method}</td>
+                <td class="px-6 py-4">${statusBadge}</td>
+                <td class="px-6 py-4 text-xs text-[#737D76]">${new Date(p.created_at).toLocaleDateString()}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-10 text-center text-red-500">Failed to load payments.</td></tr>`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadPayments);
+  </script>
+</body>
+</html>
+

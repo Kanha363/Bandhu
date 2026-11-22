@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Oversight - Bandhu Caretaker Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="bg-[#0B1120] text-slate-100 min-h-screen flex flex-col font-sans">
+
+  <!-- Command Bar -->
+  <header class="bg-[#1E293B] border-b border-slate-700/80 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <a href="/admin/dashboard" class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 font-black flex items-center justify-center text-sm">
+            ⚡
+          </div>
+          <span class="font-black text-lg tracking-wider text-white">BANDHU <span class="text-amber-400 font-mono text-xs">ADMIN</span></span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6 ml-6 text-xs font-mono uppercase tracking-wider text-slate-400">
+          <a href="/admin/dashboard" class="hover:text-white transition">Dashboard</a>
+          <a href="/admin/caregivers" class="hover:text-white transition">Verification</a>
+          <a href="/admin/users" class="hover:text-white transition">Users</a>
+          <a href="/admin/bookings" class="text-amber-400 font-bold">Bookings</a>
+          <a href="/admin/reviews" class="hover:text-white transition">Reviews & Audit</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <a href="/" target="_blank" class="text-xs font-mono text-slate-400 hover:text-white transition hidden sm:inline">
+          View Website ↗
+        </a>
+        <button onclick="handleLogout()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-red-400 font-bold transition">
+          Exit Admin
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-6">
+    <div>
+      <h1 class="text-2xl font-black text-white tracking-tight">System Booking Oversight</h1>
+      <p class="text-xs text-slate-400 font-mono mt-1">Platform-wide care reservation tracking & financial reconciliation.</p>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="bg-[#1E293B] p-4 rounded-2xl border border-slate-700 flex flex-col sm:flex-row gap-4 items-center justify-between">
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="booking-status-filter" class="px-3 py-1.5 bg-[#0F172A] border border-slate-700 rounded-xl text-xs font-mono text-slate-300 focus:outline-none">
+          <option value="All">All Booking Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Accepted">Accepted</option>
+          <option value="Completed">Completed</option>
+          <option value="Cancelled">Cancelled</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+      </div>
+
+      <div class="w-full sm:w-80">
+        <input type="text" id="booking-search" placeholder="Search reference, customer, caregiver..." class="w-full px-3.5 py-2 bg-[#0F172A] border border-slate-700 rounded-xl text-xs font-mono text-white focus:outline-none focus:border-amber-500">
+      </div>
+    </div>
+
+    <!-- Bookings Table -->
+    <div class="bg-[#1E293B] rounded-2xl border border-slate-700 overflow-hidden shadow-sm">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs font-mono">
+          <thead class="bg-[#0F172A] text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[11px]">
+            <tr>
+              <th class="px-6 py-4">Reference</th>
+              <th class="px-6 py-4">Customer</th>
+              <th class="px-6 py-4">Caregiver</th>
+              <th class="px-6 py-4">Schedule</th>
+              <th class="px-6 py-4">Value (₹)</th>
+              <th class="px-6 py-4">Payment</th>
+              <th class="px-6 py-4 text-right">Status</th>
+            </tr>
+          </thead>
+          <tbody id="bookings-tbody" class="divide-y divide-slate-800">
+            <tr>
+              <td colspan="7" class="px-6 py-12 text-center text-slate-400 font-mono">Loading bookings...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-[#0B1120] border-t border-slate-800 py-6 text-center text-xs font-mono text-slate-500">
+    <p>Bandhu Caretaker System Admin Console • Audit logging active</p>
+  </footer>
+
+  <script>
+    async function loadBookings() {
+      const tbody = document.getElementById('bookings-tbody');
+      const status = document.getElementById('booking-status-filter').value;
+      const search = document.getElementById('booking-search').value.trim();
+
+      const query = new URLSearchParams();
+      if (status !== 'All') query.set('status', status);
+      if (search) query.set('search', search);
+
+      try {
+        const res = await fetch(`/api/admin/bookings?${query.toString()}`);
+        const data = await res.json();
+
+        if (data.success && data.data) {
+          if (data.data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-12 text-center text-slate-500 font-mono">No bookings found.</td></tr>`;
+            return;
+          }
+
+          tbody.innerHTML = data.data.map(b => {
+            const statusClass = b.booking_status === 'Accepted' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' :
+                                b.booking_status === 'Pending' ? 'bg-amber-950 text-amber-400 border border-amber-800' :
+                                b.booking_status === 'Completed' ? 'bg-sky-950 text-sky-400 border border-sky-800' :
+                                'bg-red-950 text-red-400 border border-red-800';
+
+            const paymentBadge = b.payment_status === 'Paid'
+              ? '<span class="text-emerald-400 font-bold">PAID</span>'
+              : '<span class="text-amber-400 font-bold">PENDING</span>';
+
+            return `
+              <tr class="hover:bg-[#0F172A]/50 transition">
+                <td class="px-6 py-4">
+                  <span class="font-bold text-white text-xs">${b.booking_reference}</span>
+                  <p class="text-[10px] text-slate-400">${b.service_category}</p>
+                </td>
+                <td class="px-6 py-4 text-slate-200">
+                  <p class="font-bold">${b.customer_name}</p>
+                  <p class="text-[10px] text-slate-400">${b.customer_email}</p>
+                </td>
+                <td class="px-6 py-4 text-slate-200">
+                  <p class="font-bold">${b.caregiver_name}</p>
+                  <p class="text-[10px] text-slate-400">${b.caregiver_email}</p>
+                </td>
+                <td class="px-6 py-4 text-slate-300">
+                  <p>${b.service_date}</p>
+                  <p class="text-[10px] text-slate-400">${b.service_time} (${b.duration_hours}h)</p>
+                </td>
+                <td class="px-6 py-4 font-bold text-white">${formatCurrency(b.total_amount)}</td>
+                <td class="px-6 py-4 text-xs">${paymentBadge}</td>
+                <td class="px-6 py-4 text-right">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold ${statusClass}">${b.booking_status}</span>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-12 text-center text-red-500 font-mono">Failed to load bookings.</td></tr>`;
+      }
+    }
+
+    document.getElementById('booking-status-filter').addEventListener('change', loadBookings);
+    document.getElementById('booking-search').addEventListener('input', loadBookings);
+
+    document.addEventListener('DOMContentLoaded', loadBookings);
+  </script>
+</body>
+</html>
+

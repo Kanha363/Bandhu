@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Caregiver Dashboard - Bandhu Caretaker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="bg-[#FAF9F5] text-[#26332D] flex flex-col min-h-screen">
+
+  <div id="main-navbar"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full space-y-8">
+    <!-- Header with Verification Status -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#E7EAE6] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="space-y-1">
+        <div class="flex items-center gap-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#287A57]">Caregiver Portal</span>
+          <span id="verification-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold badge-pending">Verification: Checking...</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#26332D]" id="welcome-text">Caregiver Workspace</h1>
+        <p class="text-sm text-[#737D76]">Manage client booking inquiries, care schedules, and availability status.</p>
+      </div>
+
+      <!-- Availability Quick Toggle -->
+      <div class="flex items-center gap-3 bg-[#FAF9F5] p-3 rounded-2xl border border-[#E7EAE6]">
+        <span class="text-xs font-bold text-[#737D76]">Status:</span>
+        <select id="quick-availability-select" onchange="updateAvailability(this.value)" class="text-xs font-bold px-3 py-1.5 rounded-xl border border-[#E7EAE6] bg-white focus:outline-none focus:border-[#287A57]">
+          <option value="available">🟢 Available for Bookings</option>
+          <option value="busy">🟡 Busy</option>
+          <option value="offline">⚪ Offline</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Incomplete Profile Alert Card -->
+    <div id="incomplete-profile-banner" class="hidden p-6 rounded-3xl bg-amber-50 border border-amber-200 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-200 text-amber-900">Action Required</span>
+            <span class="text-xs font-semibold text-amber-800" id="incomplete-percentage-text">Profile Incomplete</span>
+          </div>
+          <h3 class="text-lg font-bold text-amber-950">Complete Your Professional Caregiver Profile</h3>
+          <p class="text-xs text-amber-800 max-w-2xl leading-relaxed">
+            Please fill in your clinical certifications, bio, service rates, and availability schedule. Only complete profiles can be reviewed and approved by administrators for public client discovery.
+          </p>
+        </div>
+        <a href="/caregiver/profile" class="btn-primary py-2.5 px-6 text-xs font-bold whitespace-nowrap shadow-sm">
+          Complete Your Profile →
+        </a>
+      </div>
+    </div>
+
+    <!-- Alert Banner for Pending or Rejected Status -->
+    <div id="status-banner" class="hidden p-6 rounded-3xl border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"></div>
+
+    <!-- Profile Completion Card -->
+    <div class="bg-white rounded-3xl p-6 border border-[#E7EAE6] shadow-sm space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-[#26332D]">Professional Profile Completion</h3>
+        <span id="completion-text" class="text-xs font-extrabold text-[#287A57]">0%</span>
+      </div>
+      <div class="w-full bg-[#FAF9F5] h-3 rounded-full overflow-hidden border border-[#E7EAE6]">
+        <div id="completion-bar" class="bg-[#287A57] h-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+      <p class="text-xs text-[#737D76]">Complete profiles with clinical certifications receive 4x more customer bookings.</p>
+    </div>
+
+    <!-- 4 Stats Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="bg-white p-6 rounded-3xl border border-[#E7EAE6] shadow-sm">
+        <span class="text-xs font-bold text-[#737D76] uppercase">Total Requests</span>
+        <p class="text-3xl font-black text-[#26332D] mt-2" id="stat-requests">0</p>
+        <span class="text-xs text-[#737D76] font-semibold mt-1 inline-block">All booking inquiries</span>
+      </div>
+
+      <div class="bg-white p-6 rounded-3xl border border-[#E7EAE6] shadow-sm">
+        <span class="text-xs font-bold text-[#737D76] uppercase">Accepted Bookings</span>
+        <p class="text-3xl font-black text-[#287A57] mt-2" id="stat-accepted">0</p>
+        <span class="text-xs text-[#287A57] font-semibold mt-1 inline-block">Upcoming confirmed</span>
+      </div>
+
+      <div class="bg-white p-6 rounded-3xl border border-[#E7EAE6] shadow-sm">
+        <span class="text-xs font-bold text-[#737D76] uppercase">Completed Care</span>
+        <p class="text-3xl font-black text-[#1E5E43] mt-2" id="stat-completed">0</p>
+        <span class="text-xs text-[#1E5E43] font-semibold mt-1 inline-block">Fulfilled sessions</span>
+      </div>
+
+      <div class="bg-white p-6 rounded-3xl border border-[#E7EAE6] shadow-sm">
+        <span class="text-xs font-bold text-[#737D76] uppercase">Unread Messages</span>
+        <p class="text-3xl font-black text-amber-600 mt-2" id="stat-messages">0</p>
+        <span class="text-xs text-amber-600 font-semibold mt-1 inline-block">From prospective clients</span>
+      </div>
+    </div>
+
+    <!-- Main Grid: Pending Requests & Upcoming Bookings -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- Left: Pending Requests -->
+      <div class="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 border border-[#E7EAE6] shadow-sm space-y-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold text-[#26332D]">New Booking Requests</h2>
+          <a href="/caregiver/requests" class="text-xs font-bold text-[#287A57] hover:underline">View All →</a>
+        </div>
+
+        <div id="pending-requests-list" class="space-y-4">
+          <div class="py-8 text-center text-[#737D76]">Loading requests...</div>
+        </div>
+      </div>
+
+      <!-- Right: Upcoming Confirmed Sessions -->
+      <div class="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 border border-[#E7EAE6] shadow-sm space-y-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold text-[#26332D]">Upcoming Care Sessions</h2>
+          <a href="/caregiver/bookings" class="text-xs font-bold text-[#287A57] hover:underline">Manage Bookings →</a>
+        </div>
+
+        <div id="upcoming-bookings-list" class="space-y-4">
+          <div class="py-8 text-center text-[#737D76]">Loading upcoming bookings...</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-[#1E293B] text-slate-300 mt-auto border-t border-slate-700 py-6 text-center text-xs text-slate-500">
+    <p>© 2026 Bandhu Caretaker. Compassionate Care Platform.</p>
+  </footer>
+
+  <script>
+    async function loadCaregiverDashboard() {
+      try {
+        const res = await fetch('/api/caregiver/dashboard-summary');
+        const data = await res.json();
+
+        if (data.success && data.data) {
+          const d = data.data;
+
+          // Incomplete Profile Alert
+          const incompleteBanner = document.getElementById('incomplete-profile-banner');
+          if (d.isIncomplete) {
+            incompleteBanner.classList.remove('hidden');
+            document.getElementById('incomplete-percentage-text').textContent = `${d.profileCompletion}% Completed`;
+          } else {
+            incompleteBanner.classList.add('hidden');
+          }
+
+          // Status & Badge
+          const badge = document.getElementById('verification-badge');
+          const banner = document.getElementById('status-banner');
+
+          if (d.verificationStatus === 'Approved') {
+            badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold badge-approved';
+            badge.textContent = '✓ Approved & Publicly Listed';
+            banner.className = 'p-5 rounded-3xl border bg-emerald-50 border-emerald-200 text-emerald-900 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+            banner.innerHTML = `
+              <div class="flex items-start gap-3">
+                <span class="text-xl">✓</span>
+                <div>
+                  <h4 class="font-bold text-sm">Profile Verified & Active</h4>
+                  <p class="text-xs text-emerald-800 mt-0.5">Your profile is actively discoverable in client search results and available for booking.</p>
+                </div>
+              </div>
+              <a href="/caregivers/${d.caregiverId}" target="_blank" class="btn-primary text-xs py-2 px-4 whitespace-nowrap">
+                View Public Profile ↗
+              </a>
+            `;
+            banner.classList.remove('hidden');
+          } else if (d.verificationStatus === 'Pending') {
+            badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold badge-pending';
+            badge.textContent = '⏳ Verification Pending';
+            banner.className = 'p-5 rounded-3xl border bg-amber-50 border-amber-200 text-amber-900 shadow-sm flex items-start gap-3.5';
+            banner.innerHTML = `
+              <span class="text-xl">⏳</span>
+              <div>
+                <h4 class="font-bold text-sm">Application Under Review</h4>
+                <p class="text-xs text-amber-800 mt-1">Our administrator team is verifying your healthcare credentials. Once approved, your profile will be actively visible in client searches.</p>
+              </div>
+            `;
+            banner.classList.remove('hidden');
+          } else if (d.verificationStatus === 'Rejected') {
+            badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold badge-rejected';
+            badge.textContent = '✕ Application Rejected';
+            banner.className = 'p-5 rounded-3xl border bg-red-50 border-red-200 text-red-900 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+            banner.innerHTML = `
+              <div class="flex items-start gap-3.5">
+                <span class="text-xl">⚠️</span>
+                <div>
+                  <h4 class="font-bold text-sm">Profile Requires Re-submission</h4>
+                  <p class="text-xs text-red-800 mt-1">Administrative review note: <strong>${d.rejectionReason || 'Please update your clinical certifications, contact details, or experience background.'}</strong></p>
+                </div>
+              </div>
+              <a href="/caregiver/profile" class="btn-primary py-2 px-4 text-xs font-bold bg-red-600 hover:bg-red-700 whitespace-nowrap">
+                Edit and Resubmit Profile →
+              </a>
+            `;
+            banner.classList.remove('hidden');
+          }
+
+          // Availability
+          document.getElementById('quick-availability-select').value = d.availabilityStatus;
+
+          // Progress
+          document.getElementById('completion-text').textContent = `${d.profileCompletion}%`;
+          document.getElementById('completion-bar').style.width = `${d.profileCompletion}%`;
+
+          // Stats
+          document.getElementById('stat-requests').textContent = d.totalRequests;
+          document.getElementById('stat-accepted').textContent = d.acceptedBookings;
+          document.getElementById('stat-completed').textContent = d.completedBookings;
+          document.getElementById('stat-messages').textContent = d.unreadMessages;
+
+          // Pending Requests
+          const pList = document.getElementById('pending-requests-list');
+          if (d.pendingRequests && d.pendingRequests.length > 0) {
+            pList.innerHTML = d.pendingRequests.map(b => `
+              <div class="p-4 rounded-2xl bg-[#FAF9F5] border border-[#E7EAE6] space-y-3">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2.5">
+                    <img src="${b.customer_photo || '/images/caregivers/elder-caregiver.jpg'}" class="w-10 h-10 rounded-full object-cover">
+                    <div>
+                      <h4 class="font-bold text-sm text-[#26332D]">${b.customer_name}</h4>
+                      <p class="text-xs text-[#737D76]">${b.service_category} • ${b.duration_hours} hrs</p>
+                    </div>
+                  </div>
+                  <span class="font-black text-sm text-[#287A57]">${formatCurrency(b.total_amount)}</span>
+                </div>
+                <div class="text-xs text-[#737D76] space-y-1">
+                  <p>Date: <strong class="text-[#26332D]">${b.service_date}</strong> at <strong class="text-[#26332D]">${b.service_time}</strong></p>
+                  <p class="line-clamp-1">Location: ${b.service_address}</p>
+                  ${b.special_notes ? `<p class="italic text-[#26332D]">"${b.special_notes}"</p>` : ''}
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-[#E7EAE6]">
+                  <button onclick="acceptBooking(${b.id})" class="btn-primary flex-1 py-1.5 text-xs font-bold">Accept Request</button>
+                  <button onclick="rejectBooking(${b.id})" class="px-3 py-1.5 bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 rounded-xl text-xs font-bold transition">Decline</button>
+                </div>
+              </div>
+            `).join('');
+          } else {
+            pList.innerHTML = `<div class="py-8 text-center text-[#737D76] text-sm">No new pending requests at this time.</div>`;
+          }
+
+          // Upcoming Bookings
+          const uList = document.getElementById('upcoming-bookings-list');
+          if (d.upcomingBookings && d.upcomingBookings.length > 0) {
+            uList.innerHTML = d.upcomingBookings.map(b => `
+              <div class="p-4 rounded-2xl bg-[#FAF9F5] border border-[#E7EAE6] space-y-3">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="text-[11px] font-mono font-bold text-[#737D76]">${b.booking_reference}</span>
+                    <h4 class="font-bold text-sm text-[#26332D]">${b.customer_name}</h4>
+                    <p class="text-xs text-[#287A57] font-semibold">${b.service_category} • ${b.duration_hours} Hours</p>
+                  </div>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-full badge-approved">Confirmed</span>
+                </div>
+                <div class="text-xs text-[#737D76] space-y-1">
+                  <p>Schedule: <strong class="text-[#26332D]">${b.service_date}</strong> (${b.service_time})</p>
+                  <p>Address: <strong class="text-[#26332D]">${b.service_address}</strong></p>
+                  <p>Contact: <strong class="text-[#26332D]">${b.customer_mobile}</strong></p>
+                </div>
+                <div class="pt-2 border-t border-[#E7EAE6] flex items-center justify-between">
+                  <span class="font-bold text-sm text-[#26332D]">${formatCurrency(b.total_amount)}</span>
+                  <button onclick="completeBooking(${b.id})" class="btn-primary text-xs py-1.5 px-3">Mark Completed</button>
+                </div>
+              </div>
+            `).join('');
+          } else {
+            uList.innerHTML = `<div class="py-8 text-center text-[#737D76] text-sm">No scheduled upcoming bookings.</div>`;
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load caregiver dashboard:', err);
+      }
+    }
+
+    async function updateAvailability(status) {
+      try {
+        const res = await fetch('/api/caregiver/availability', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ availability_status: status })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`Availability set to ${status}.`, 'success');
+        } else {
+          showToast(data.message, 'error');
+        }
+      } catch (err) {
+        showToast('Failed to update availability.', 'error');
+      }
+    }
+
+    async function acceptBooking(id) {
+      try {
+        const res = await fetch(`/api/bookings/${id}/accept`, { method: 'PUT' });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message, 'success');
+          loadCaregiverDashboard();
+        } else {
+          showToast(data.message, 'error');
+        }
+      } catch (err) {
+        showToast('Failed to accept booking.', 'error');
+      }
+    }
+
+    async function rejectBooking(id) {
+      const reason = prompt('Please specify a brief reason for declining (e.g. Schedule conflict):');
+      if (reason === null) return;
+
+      try {
+        const res = await fetch(`/api/bookings/${id}/reject`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message, 'success');
+          loadCaregiverDashboard();
+        } else {
+          showToast(data.message, 'error');
+        }
+      } catch (err) {
+        showToast('Failed to decline booking.', 'error');
+      }
+    }
+
+    async function completeBooking(id) {
+      if (!confirm('Mark this care session as fully completed?')) return;
+      try {
+        const res = await fetch(`/api/bookings/${id}/complete`, { method: 'PUT' });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message, 'success');
+          loadCaregiverDashboard();
+        } else {
+          showToast(data.message, 'error');
+        }
+      } catch (err) {
+        showToast('Failed to complete booking.', 'error');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadCaregiverDashboard);
+  </script>
+</body>
+</html>
+

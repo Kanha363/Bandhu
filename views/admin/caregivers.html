@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Caregiver Verification - Bandhu Caretaker Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="bg-[#0B1120] text-slate-100 min-h-screen flex flex-col font-sans">
+
+  <!-- Command Bar -->
+  <header class="bg-[#1E293B] border-b border-slate-700/80 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <a href="/admin/dashboard" class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 font-black flex items-center justify-center text-sm">
+            ⚡
+          </div>
+          <span class="font-black text-lg tracking-wider text-white">BANDHU <span class="text-amber-400 font-mono text-xs">ADMIN</span></span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6 ml-6 text-xs font-mono uppercase tracking-wider text-slate-400">
+          <a href="/admin/dashboard" class="hover:text-white transition">Dashboard</a>
+          <a href="/admin/caregivers" class="text-amber-400 font-bold">Verification</a>
+          <a href="/admin/users" class="hover:text-white transition">Users</a>
+          <a href="/admin/bookings" class="hover:text-white transition">Bookings</a>
+          <a href="/admin/reviews" class="hover:text-white transition">Reviews & Audit</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <a href="/" target="_blank" class="text-xs font-mono text-slate-400 hover:text-white transition hidden sm:inline">
+          View Website ↗
+        </a>
+        <button onclick="handleLogout()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-red-400 font-bold transition">
+          Exit Admin
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-black text-white tracking-tight">Caregiver Verification Oversight</h1>
+        <p class="text-xs text-slate-400 font-mono mt-1">Review healthcare credentials, clinical licenses, and approve or reject listings.</p>
+      </div>
+    </div>
+
+    <!-- Filter & Search Controls -->
+    <div class="bg-[#1E293B] p-4 rounded-2xl border border-slate-700 flex flex-col sm:flex-row gap-4 items-center justify-between">
+      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+        <button onclick="filterStatus('All')" class="status-btn px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-amber-500 text-slate-950" data-status="All">All</button>
+        <button onclick="filterStatus('Pending')" class="status-btn px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-800 text-slate-300 hover:text-white" data-status="Pending">Pending</button>
+        <button onclick="filterStatus('Approved')" class="status-btn px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-800 text-slate-300 hover:text-white" data-status="Approved">Approved</button>
+        <button onclick="filterStatus('Rejected')" class="status-btn px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-800 text-slate-300 hover:text-white" data-status="Rejected">Rejected</button>
+      </div>
+
+      <div class="w-full sm:w-72">
+        <input type="text" id="caregiver-search" placeholder="Search by name, email, city..." class="w-full px-3.5 py-2 bg-[#0F172A] border border-slate-700 rounded-xl text-xs font-mono text-white focus:outline-none focus:border-amber-500">
+      </div>
+    </div>
+
+    <!-- Caregivers Table -->
+    <div class="bg-[#1E293B] rounded-2xl border border-slate-700 overflow-hidden shadow-sm">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs font-mono">
+          <thead class="bg-[#0F172A] text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[11px]">
+            <tr>
+              <th class="px-6 py-4">Caregiver</th>
+              <th class="px-6 py-4">Category</th>
+              <th class="px-6 py-4">Experience</th>
+              <th class="px-6 py-4">Location</th>
+              <th class="px-6 py-4">Rate (₹)</th>
+              <th class="px-6 py-4">Verification</th>
+              <th class="px-6 py-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="caregivers-table-body" class="divide-y divide-slate-800">
+            <tr>
+              <td colspan="7" class="px-6 py-12 text-center text-slate-400 font-mono">Loading caregivers...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Inspection Modal -->
+  <div id="inspect-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#1E293B] rounded-3xl max-w-xl w-full p-6 sm:p-8 border border-slate-700 shadow-2xl relative text-slate-200">
+      <button onclick="closeModal()" class="absolute top-6 right-6 text-slate-400 hover:text-white text-2xl font-bold">✕</button>
+
+      <h2 class="text-xl font-black text-white font-mono mb-1">Caregiver Inspection Profile</h2>
+      <p class="text-xs text-slate-400 font-mono mb-6">Verify certificates and confirm status change.</p>
+
+      <div id="inspect-content" class="space-y-4 text-xs font-mono">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-[#0B1120] border-t border-slate-800 py-6 text-center text-xs font-mono text-slate-500">
+    <p>Bandhu Caretaker System Admin Console • Audit logging active</p>
+  </footer>
+
+  <script>
+    let currentStatus = 'All';
+    let allCaregivers = [];
+    let selectedCaregiver = null;
+
+    function filterStatus(status) {
+      currentStatus = status;
+      document.querySelectorAll('.status-btn').forEach(btn => {
+        if (btn.dataset.status === status) {
+          btn.className = 'status-btn px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-amber-500 text-slate-950';
+        } else {
+          btn.className = 'status-btn px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-800 text-slate-300 hover:text-white';
+        }
+      });
+      loadCaregivers();
+    }
+
+    async function loadCaregivers() {
+      const tbody = document.getElementById('caregivers-table-body');
+      const search = document.getElementById('caregiver-search').value.trim();
+
+      const query = new URLSearchParams();
+      if (currentStatus !== 'All') query.set('status', currentStatus);
+      if (search) query.set('search', search);
+
+      try {
+        const res = await fetch(`/api/admin/caregivers?${query.toString()}`);
+        const data = await res.json();
+
+        if (data.success && data.data) {
+          allCaregivers = data.data;
+
+          if (allCaregivers.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-12 text-center text-slate-500 font-mono">No caregivers match current criteria.</td></tr>`;
+            return;
+          }
+
+          tbody.innerHTML = allCaregivers.map(cg => {
+            const statusClass = cg.verification_status === 'Approved' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' :
+                                cg.verification_status === 'Pending' ? 'bg-amber-950 text-amber-400 border border-amber-800' :
+                                'bg-red-950 text-red-400 border border-red-800';
+
+            return `
+              <tr class="hover:bg-[#0F172A]/50 transition">
+                <td class="px-6 py-4">
+                  <div class="flex items-center gap-3">
+                    <img src="${cg.profile_photo || '/images/caregivers/elder-caregiver.jpg'}" class="w-9 h-9 rounded-full object-cover border border-slate-700">
+                    <div>
+                      <p class="font-bold text-white text-xs">${cg.full_name}</p>
+                      <p class="text-[11px] text-slate-400">${cg.email} • ${cg.mobile_number}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4 text-amber-400 font-bold">${cg.service_category}</td>
+                <td class="px-6 py-4 text-slate-300">${cg.experience_years} Years</td>
+                <td class="px-6 py-4 text-slate-300">${cg.city || 'N/A'}</td>
+                <td class="px-6 py-4 text-white font-bold">${formatCurrency(cg.hourly_rate)}/hr</td>
+                <td class="px-6 py-4">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold ${statusClass}">${cg.verification_status}</span>
+                </td>
+                <td class="px-6 py-4 text-right">
+                  <button onclick="inspectCaregiver(${cg.id})" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-amber-400 font-bold hover:text-white transition">
+                    Inspect / Action
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-12 text-center text-red-500 font-mono">Failed to load caregivers.</td></tr>`;
+      }
+    }
+
+    async function inspectCaregiver(id) {
+      try {
+        const res = await fetch(`/api/admin/caregivers/${id}`);
+        const data = await res.json();
+        if (data.success && data.data) {
+          selectedCaregiver = data.data;
+
+          document.getElementById('inspect-content').innerHTML = `
+            <div class="p-4 rounded-xl bg-[#0F172A] border border-slate-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white">${selectedCaregiver.full_name}</h3>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-amber-400">${selectedCaregiver.service_category}</span>
+              </div>
+              <p class="text-slate-400">${selectedCaregiver.email} | ${selectedCaregiver.mobile_number}</p>
+              <p class="text-slate-300">Registered Address: ${selectedCaregiver.address || 'N/A'}, ${selectedCaregiver.city || ''}</p>
+              <p class="text-amber-400">Qualifications: ${selectedCaregiver.qualification || 'None reported'}</p>
+              <p class="text-slate-400">Experience: ${selectedCaregiver.experience_years} Years</p>
+              <p class="text-slate-300 whitespace-pre-line mt-2">Bio: "${selectedCaregiver.bio || 'N/A'}"</p>
+            </div>
+
+            <div class="space-y-2 pt-2">
+              <label class="block text-slate-400 font-bold uppercase text-[10px]">Decision Reason / Administrative Audit Note</label>
+              <input type="text" id="action-reason" placeholder="e.g. Verified B.Sc Nursing certificate with state council registry" class="w-full px-3 py-2 bg-[#0F172A] border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-500">
+            </div>
+
+            <div class="flex items-center gap-3 pt-4 border-t border-slate-800">
+              <button onclick="submitVerification('Approved')" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition">
+                ✓ Approve Caregiver
+              </button>
+              <button onclick="submitVerification('Rejected')" class="flex-1 py-2.5 bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl transition">
+                ✕ Reject Application
+              </button>
+            </div>
+          `;
+
+          document.getElementById('inspect-modal').classList.remove('hidden');
+        }
+      } catch (err) {
+        showToast('Failed to load caregiver inspection details.', 'error');
+      }
+    }
+
+    async function submitVerification(status) {
+      if (!selectedCaregiver) return;
+      const reason = document.getElementById('action-reason').value.trim();
+
+      try {
+        const res = await fetch(`/api/admin/caregivers/${selectedCaregiver.id}/verify`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status, reason })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message, 'success');
+          closeModal();
+          loadCaregivers();
+        } else {
+          showToast(data.message, 'error');
+        }
+      } catch (err) {
+        showToast('Verification action failed.', 'error');
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('inspect-modal').classList.add('hidden');
+    }
+
+    document.getElementById('caregiver-search').addEventListener('input', () => {
+      loadCaregivers();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Check query param
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('status')) {
+        filterStatus(params.get('status'));
+      } else {
+        loadCaregivers();
+      }
+    });
+  </script>
+</body>
+</html>
+

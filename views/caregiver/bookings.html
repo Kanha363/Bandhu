@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Caregiver Bookings - Bandhu Caretaker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="bg-[#FAF9F5] text-[#26332D] flex flex-col min-h-screen">
+
+  <div id="main-navbar"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full space-y-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-3xl font-extrabold text-[#26332D]">My Care Bookings</h1>
+        <p class="text-sm text-[#737D76] mt-1">Manage scheduled sessions, client locations, and completion statuses.</p>
+      </div>
+      <a href="/caregiver/requests" class="btn-secondary text-xs">View New Requests</a>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="flex flex-wrap gap-2 border-b border-[#E7EAE6] pb-3">
+      <button onclick="setFilter('All')" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#287A57] text-white transition" data-filter="All">All Bookings</button>
+      <button onclick="setFilter('Accepted')" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-[#737D76] hover:bg-[#EAF4ED] transition" data-filter="Accepted">Accepted & Scheduled</button>
+      <button onclick="setFilter('Completed')" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-[#737D76] hover:bg-[#EAF4ED] transition" data-filter="Completed">Completed</button>
+      <button onclick="setFilter('Cancelled')" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-[#737D76] hover:bg-[#EAF4ED] transition" data-filter="Cancelled">Cancelled</button>
+    </div>
+
+    <!-- Bookings List -->
+    <div id="bookings-list" class="space-y-4">
+      <div class="py-12 text-center text-[#737D76]">Loading bookings...</div>
+    </div>
+  </main>
+
+  <footer class="bg-[#1E293B] text-slate-300 mt-auto border-t border-slate-700 py-6 text-center text-xs text-slate-500">
+    <p>© 2026 Bandhu Caretaker. Compassionate Care Platform.</p>
+  </footer>
+
+  <script>
+    let currentFilter = 'All';
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.filter === filter) {
+          btn.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#287A57] text-white transition';
+        } else {
+          btn.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-[#737D76] hover:bg-[#EAF4ED] transition';
+        }
+      });
+      loadBookings();
+    }
+
+    async function loadBookings() {
+      const listEl = document.getElementById('bookings-list');
+      listEl.innerHTML = `<div class="py-12 text-center text-[#737D76]">Loading bookings...</div>`;
+
+      try {
+        const query = currentFilter === 'All' ? '' : `?status=${currentFilter}`;
+        const res = await fetch(`/api/bookings/my-bookings${query}`);
+        const data = await res.json();
+
+        if (data.success && data.data) {
+          if (data.data.length === 0) {
+            listEl.innerHTML = `
+              <div class="bg-white rounded-3xl p-12 text-center border border-[#E7EAE6]">
+                <h3 class="text-base font-bold text-[#26332D]">No ${currentFilter === 'All' ? '' : currentFilter.toLowerCase()} bookings found</h3>
+                <p class="text-xs text-[#737D76] mt-1">Bookings will appear here as clients schedule services.</p>
+              </div>
+            `;
+            return;
+          }
+
+          listEl.innerHTML = data.data.map(b => {
+            const statusClass = b.booking_status === 'Accepted' ? 'badge-approved' :
+                                b.booking_status === 'Pending' ? 'badge-pending' :
+                                b.booking_status === 'Completed' ? 'badge-available' : 'badge-rejected';
+
+            const paymentBadge = b.payment_status === 'Paid'
+              ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">Paid by Client</span>'
+              : '<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">Payment Pending</span>';
+
+            let actionBtns = '';
+            if (b.booking_status === 'Accepted') {
+              actionBtns += `
+                <button onclick="markCompleted(${b.id})" class="btn-primary text-xs py-1.5 px-3">
+                  Mark as Completed
+                </button>
+                <a href="/caregiver/chats" class="btn-secondary text-xs py-1.5 px-3">
+                  Chat with Client
+                </a>
+              `;
+            }
+
+            return `
+              <div class="bg-white rounded-3xl p-6 border border-[#E7EAE6] shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div class="flex items-start gap-4">
+                  <img src="${b.customer_photo || '/images/caregivers/elder-caregiver.jpg'}" class="w-16 h-16 rounded-2xl object-cover border border-[#E7EAE6]">
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-mono font-bold text-[#737D76]">${b.booking_reference}</span>
+                      <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${statusClass}">${b.booking_status}</span>
+                      ${paymentBadge}
+                    </div>
+                    <h3 class="text-lg font-bold text-[#26332D]">${b.customer_name}</h3>
+                    <p class="text-xs text-[#287A57] font-semibold">${b.service_category} • ${b.duration_hours} Hours Session</p>
+                    <p class="text-xs text-[#737D76]">Schedule: <strong class="text-[#26332D]">${b.service_date}</strong> at <strong class="text-[#26332D]">${b.service_time}</strong></p>
+                    <p class="text-xs text-[#737D76]">Address: <strong class="text-[#26332D]">${b.service_address}</strong></p>
+                    <p class="text-xs text-[#737D76]">Contact: <strong class="text-[#26332D]">${b.customer_mobile || 'Available upon acceptance'}</strong> (${b.customer_email || ''})</p>
+                    ${b.special_notes ? `<p class="text-xs text-[#737D76] italic bg-[#FAF9F5] p-2 rounded-xl mt-1">Special note: "${b.special_notes}"</p>` : ''}
+                  </div>
+                </div>
+
+                <div class="flex md:flex-col items-center md:items-end justify-between w-full md:w-auto pt-4 md:pt-0 border-t md:border-t-0 border-[#E7EAE6] gap-3">
+                  <div class="text-left md:text-right">
+                    <span class="text-[11px] text-[#737D76]">Session Earnings</span>
+                    <p class="text-lg font-black text-[#26332D]">${formatCurrency(b.total_amount)}</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    ${actionBtns}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        listEl.innerHTML = `<div class="py-12 text-center text-red-500">Failed to load bookings.</div>`;
+      }
+    }
+
+    async function markCompleted(id) {
+      if (!confirm('Confirm that this service session has concluded and was successfully delivered?')) return;
+      try {
+        const res = await fetch(`/api/bookings/${id}/complete`, { method: 'PUT' });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message, 'success');
+          loadBookings();
+        } else {
+          showToast(data.message, 'error');
+        }
+      } catch (err) {
+        showToast('Failed to complete booking.', 'error');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadBookings);
+  </script>
+</body>
+</html>
+

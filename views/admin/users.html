@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Management - Bandhu Caretaker Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="bg-[#0B1120] text-slate-100 min-h-screen flex flex-col font-sans">
+
+  <!-- Command Bar -->
+  <header class="bg-[#1E293B] border-b border-slate-700/80 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <a href="/admin/dashboard" class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 font-black flex items-center justify-center text-sm">
+            ⚡
+          </div>
+          <span class="font-black text-lg tracking-wider text-white">BANDHU <span class="text-amber-400 font-mono text-xs">ADMIN</span></span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6 ml-6 text-xs font-mono uppercase tracking-wider text-slate-400">
+          <a href="/admin/dashboard" class="hover:text-white transition">Dashboard</a>
+          <a href="/admin/caregivers" class="hover:text-white transition">Verification</a>
+          <a href="/admin/users" class="text-amber-400 font-bold">Users</a>
+          <a href="/admin/bookings" class="hover:text-white transition">Bookings</a>
+          <a href="/admin/reviews" class="hover:text-white transition">Reviews & Audit</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <a href="/" target="_blank" class="text-xs font-mono text-slate-400 hover:text-white transition hidden sm:inline">
+          View Website ↗
+        </a>
+        <button onclick="handleLogout()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-red-400 font-bold transition">
+          Exit Admin
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-6">
+    <div>
+      <h1 class="text-2xl font-black text-white tracking-tight">Platform Users Directory</h1>
+      <p class="text-xs text-slate-400 font-mono mt-1">Audit customer, caregiver, and administrator security statuses.</p>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="bg-[#1E293B] p-4 rounded-2xl border border-slate-700 flex flex-col sm:flex-row gap-4 items-center justify-between">
+      <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+        <select id="role-filter" class="px-3 py-1.5 bg-[#0F172A] border border-slate-700 rounded-xl text-xs font-mono text-slate-300 focus:outline-none">
+          <option value="All">All Roles</option>
+          <option value="customer">Customers</option>
+          <option value="caregiver">Caregivers</option>
+          <option value="admin">Administrators</option>
+        </select>
+
+        <select id="status-filter" class="px-3 py-1.5 bg-[#0F172A] border border-slate-700 rounded-xl text-xs font-mono text-slate-300 focus:outline-none">
+          <option value="All">All Statuses</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+          <option value="suspended">Suspended</option>
+        </select>
+      </div>
+
+      <div class="w-full sm:w-72">
+        <input type="text" id="user-search" placeholder="Search by name, email, phone..." class="w-full px-3.5 py-2 bg-[#0F172A] border border-slate-700 rounded-xl text-xs font-mono text-white focus:outline-none focus:border-amber-500">
+      </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="bg-[#1E293B] rounded-2xl border border-slate-700 overflow-hidden shadow-sm">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs font-mono">
+          <thead class="bg-[#0F172A] text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[11px]">
+            <tr>
+              <th class="px-6 py-4">User</th>
+              <th class="px-6 py-4">Role</th>
+              <th class="px-6 py-4">Contact Phone</th>
+              <th class="px-6 py-4">Status</th>
+              <th class="px-6 py-4">Registered Date</th>
+              <th class="px-6 py-4 text-right">Security Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody" class="divide-y divide-slate-800">
+            <tr>
+              <td colspan="6" class="px-6 py-12 text-center text-slate-400 font-mono">Loading users...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-[#0B1120] border-t border-slate-800 py-6 text-center text-xs font-mono text-slate-500">
+    <p>Bandhu Caretaker System Admin Console • Audit logging active</p>
+  </footer>
+
+  <script>
+    async function loadUsers() {
+      const tbody = document.getElementById('users-tbody');
+      const role = document.getElementById('role-filter').value;
+      const status = document.getElementById('status-filter').value;
+      const search = document.getElementById('user-search').value.trim();
+
+      const query = new URLSearchParams();
+      if (role !== 'All') query.set('role', role);
+      if (status !== 'All') query.set('status', status);
+      if (search) query.set('search', search);
+
+      try {
+        const res = await fetch(`/api/admin/users?${query.toString()}`);
+        const data = await res.json();
+
+        if (data.success && data.data) {
+          if (data.data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-12 text-center text-slate-500 font-mono">No users found.</td></tr>`;
+            return;
+          }
+
+          tbody.innerHTML = data.data.map(u => {
+            const statusClass = u.account_status === 'active' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' :
+                                u.account_status === 'suspended' ? 'bg-red-950 text-red-400 border border-red-800' :
+                                'bg-slate-800 text-slate-400 border border-slate-700';
+
+            const roleBadge = u.role === 'admin' ? '<span class="text-amber-400 font-bold">ADMIN</span>' :
+                              u.role === 'caregiver' ? '<span class="text-sky-400 font-bold">CAREGIVER</span>' :
+                              '<span class="text-emerald-400 font-bold">CUSTOMER</span>';
+
+            return `
+              <tr class="hover:bg-[#0F172A]/50 transition">
+                <td class="px-6 py-4">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold flex items-center justify-center text-xs border border-slate-700">
+                      ${u.full_name ? u.full_name[0] : 'U'}
+                    </div>
+                    <div>
+                      <p class="font-bold text-white text-xs">${u.full_name}</p>
+                      <p class="text-[11px] text-slate-400">${u.email}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4">${roleBadge}</td>
+                <td class="px-6 py-4 text-slate-300">${u.mobile_number}</td>
+                <td class="px-6 py-4">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold ${statusClass}">${u.account_status}</span>
+                </td>
+                <td class="px-6 py-4 text-slate-400">${new Date(u.created_at).toLocaleDateString()}</td>
+                <td class="px-6 py-4 text-right">
+                  ${u.role !== 'admin' ? `
+                    <div class="inline-flex items-center gap-1.5">
+                      ${u.account_status !== 'active' ? `
+                        <button onclick="changeStatus(${u.id}, 'active')" class="px-2.5 py-1 bg-emerald-900/60 hover:bg-emerald-800 text-emerald-300 rounded text-[11px] font-bold border border-emerald-700 transition">
+                          Activate
+                        </button>
+                      ` : ''}
+                      ${u.account_status !== 'suspended' ? `
+                        <button onclick="changeStatus(${u.id}, 'suspended')" class="px-2.5 py-1 bg-red-950 hover:bg-red-900 text-red-300 rounded text-[11px] font-bold border border-red-800 transition">
+                          Suspend
+                        </button>
+                      ` : ''}
+                      ${u.account_status !== 'inactive' ? `
+                        <button onclick="changeStatus(${u.id}, 'inactive')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-[11px] font-bold border border-slate-700 transition">
+                          Deactivate
+                        </button>
+                      ` : ''}
+                    </div>
+                  ` : '<span class="text-slate-500 text-[10px] italic">Protected Admin</span>'}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-12 text-center text-red-500 font-mono">Failed to load users.</td></tr>`;
+      }
+    }
+
+    async function changeStatus(id, newStatus) {
+      const reason = prompt(`Reason for setting status to '${newStatus}':`);
+      if (reason === null) return;
+
+      try {
+        const res = await fetch(`/api/admin/users/${id}/status`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: newStatus, reason })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message, 'success');
+          loadUsers();
+        } else {
+          showToast(data.message, 'error');
+        }
+      } catch (err) {
+        showToast('Failed to change user status.', 'error');
+      }
+    }
+
+    document.getElementById('role-filter').addEventListener('change', loadUsers);
+    document.getElementById('status-filter').addEventListener('change', loadUsers);
+    document.getElementById('user-search').addEventListener('input', loadUsers);
+
+    document.addEventListener('DOMContentLoaded', loadUsers);
+  </script>
+</body>
+</html>
+

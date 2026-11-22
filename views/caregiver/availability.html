@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Availability Settings - Bandhu Caretaker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="bg-[#FAF9F5] text-[#26332D] flex flex-col min-h-screen">
+
+  <div id="main-navbar"></div>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full space-y-8">
+    <div>
+      <h1 class="text-3xl font-extrabold text-[#26332D]">Caregiver Availability</h1>
+      <p class="text-sm text-[#737D76] mt-1">Control your active status in search results and client discovery.</p>
+    </div>
+
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#E7EAE6] shadow-sm space-y-6">
+      <h2 class="text-xl font-bold text-[#26332D]">Current Dispatch Status</h2>
+
+      <div class="space-y-4">
+        <!-- Available Option -->
+        <label class="flex items-start gap-4 p-5 rounded-2xl border border-[#E7EAE6] hover:border-[#287A57] bg-[#FAF9F5] cursor-pointer transition">
+          <input type="radio" name="availability" value="available" class="mt-1 text-[#287A57] focus:ring-[#287A57]">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <h3 class="font-bold text-base text-[#26332D]">Available for Bookings</h3>
+            </div>
+            <p class="text-xs text-[#737D76] mt-1 leading-relaxed">
+              Your profile is actively visible in public search results. Clients can submit new booking requests and message you directly.
+            </p>
+          </div>
+        </label>
+
+        <!-- Busy Option -->
+        <label class="flex items-start gap-4 p-5 rounded-2xl border border-[#E7EAE6] hover:border-amber-500 bg-[#FAF9F5] cursor-pointer transition">
+          <input type="radio" name="availability" value="busy" class="mt-1 text-amber-600 focus:ring-amber-500">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              <h3 class="font-bold text-base text-[#26332D]">Busy (Engaged in Active Case)</h3>
+            </div>
+            <p class="text-xs text-[#737D76] mt-1 leading-relaxed">
+              You are currently fulfilling active care sessions. Your card indicates "Busy" in search so clients know there may be lead time.
+            </p>
+          </div>
+        </label>
+
+        <!-- Offline Option -->
+        <label class="flex items-start gap-4 p-5 rounded-2xl border border-[#E7EAE6] hover:border-slate-400 bg-[#FAF9F5] cursor-pointer transition">
+          <input type="radio" name="availability" value="offline" class="mt-1 text-slate-500 focus:ring-slate-400">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+              <h3 class="font-bold text-base text-[#26332D]">Offline / On Leave</h3>
+            </div>
+            <p class="text-xs text-[#737D76] mt-1 leading-relaxed">
+              Temporarily paused. You will not receive new booking requests until you toggle back to Available.
+            </p>
+          </div>
+        </label>
+      </div>
+
+      <div class="pt-4 border-t border-[#E7EAE6]">
+        <button id="save-availability-btn" class="btn-primary py-2.5 px-6 text-sm font-bold">
+          Save Availability Status
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-[#1E293B] text-slate-300 mt-auto border-t border-slate-700 py-6 text-center text-xs text-slate-500">
+    <p>© 2026 Bandhu Caretaker. Compassionate Care Platform.</p>
+  </footer>
+
+  <script>
+    async function loadCurrentAvailability() {
+      try {
+        const res = await fetch('/api/caregiver/profile');
+        const data = await res.json();
+        if (data.success && data.data) {
+          const status = data.data.availability_status;
+          const radio = document.querySelector(`input[name="availability"][value="${status}"]`);
+          if (radio) radio.checked = true;
+        }
+      } catch (err) {
+        showToast('Failed to load current status.', 'error');
+      }
+    }
+
+    document.getElementById('save-availability-btn').addEventListener('click', async () => {
+      const selected = document.querySelector('input[name="availability"]:checked');
+      if (!selected) return;
+
+      try {
+        const res = await fetch('/api/caregiver/availability', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ availability_status: selected.value })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message, 'success');
+        } else {
+          showToast(data.message, 'error');
+        }
+      } catch (err) {
+        showToast('Failed to update status.', 'error');
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', loadCurrentAvailability);
+  </script>
+</body>
+</html>
+

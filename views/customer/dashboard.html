@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Dashboard - Bandhu Caretaker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="bg-[#FAF9F5] text-[#26332D] flex flex-col min-h-screen">
+
+  <div id="main-navbar"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full space-y-8">
+    <!-- Welcome Banner -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#E7EAE6] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="space-y-1">
+        <span class="text-xs font-bold uppercase tracking-wider text-[#287A57]">Customer Portal</span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#26332D]" id="welcome-text">Welcome Back!</h1>
+        <p class="text-sm text-[#737D76]">Manage your homecare schedules, communicate with caregivers, and track services.</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="/caregivers" class="btn-primary text-sm">Find New Caregiver</a>
+        <a href="/customer/profile" class="btn-secondary text-sm">Edit Profile</a>
+      </div>
+    </div>
+
+    <!-- 4 Metric Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="bg-white p-6 rounded-3xl border border-[#E7EAE6] shadow-sm">
+        <span class="text-xs font-bold text-[#737D76] uppercase">Total Bookings</span>
+        <p class="text-3xl font-black text-[#26332D] mt-2" id="stat-total">0</p>
+        <span class="text-xs text-[#287A57] font-semibold mt-1 inline-block">All time</span>
+      </div>
+
+      <div class="bg-white p-6 rounded-3xl border border-[#E7EAE6] shadow-sm">
+        <span class="text-xs font-bold text-[#737D76] uppercase">Upcoming Bookings</span>
+        <p class="text-3xl font-black text-[#287A57] mt-2" id="stat-upcoming">0</p>
+        <span class="text-xs text-[#287A57] font-semibold mt-1 inline-block">Confirmed & scheduled</span>
+      </div>
+
+      <div class="bg-white p-6 rounded-3xl border border-[#E7EAE6] shadow-sm">
+        <span class="text-xs font-bold text-[#737D76] uppercase">Pending Requests</span>
+        <p class="text-3xl font-black text-amber-600 mt-2" id="stat-pending">0</p>
+        <span class="text-xs text-amber-600 font-semibold mt-1 inline-block">Awaiting caregiver reply</span>
+      </div>
+
+      <div class="bg-white p-6 rounded-3xl border border-[#E7EAE6] shadow-sm">
+        <span class="text-xs font-bold text-[#737D76] uppercase">Completed Sessions</span>
+        <p class="text-3xl font-black text-[#1E5E43] mt-2" id="stat-completed">0</p>
+        <span class="text-xs text-[#1E5E43] font-semibold mt-1 inline-block">Successfully fulfilled</span>
+      </div>
+    </div>
+
+    <!-- Main Grid: Bookings & Conversations -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- Left: Recent Bookings -->
+      <div class="lg:col-span-8 bg-white rounded-3xl p-6 sm:p-8 border border-[#E7EAE6] shadow-sm space-y-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold text-[#26332D]">Recent Bookings</h2>
+          <a href="/customer/bookings" class="text-xs font-bold text-[#287A57] hover:underline">View All Bookings →</a>
+        </div>
+
+        <div id="recent-bookings-list" class="space-y-4">
+          <div class="py-8 text-center text-[#737D76]">Loading bookings...</div>
+        </div>
+      </div>
+
+      <!-- Right: Recent Chats & Quick Search -->
+      <div class="lg:col-span-4 space-y-6">
+        <!-- Recent Chats -->
+        <div class="bg-white rounded-3xl p-6 border border-[#E7EAE6] shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base text-[#26332D]">Recent Chats</h3>
+            <a href="/customer/chats" class="text-xs font-bold text-[#287A57] hover:underline">Open Chats →</a>
+          </div>
+
+          <div id="recent-chats-list" class="space-y-3">
+            <div class="py-4 text-center text-[#737D76] text-xs">Loading conversations...</div>
+          </div>
+        </div>
+
+        <!-- Quick Search Caregiver Widget -->
+        <div class="bg-[#EAF4ED] rounded-3xl p-6 border border-[#c2e2ce] space-y-4">
+          <h3 class="font-bold text-base text-[#1E5E43]">Need Care Assistance?</h3>
+          <p class="text-xs text-[#1E5E43] leading-relaxed">
+            Quickly search and book verified specialists for geriatric, pediatric, or post-surgery patient care.
+          </p>
+          <form action="/caregivers" method="GET" class="space-y-3">
+            <select name="category" class="w-full px-3 py-2 bg-white rounded-xl text-xs border border-[#c2e2ce] focus:outline-none">
+              <option value="All">All Categories</option>
+              <option value="Elder Care">Elderly Care</option>
+              <option value="Child Care">Child Care</option>
+              <option value="Patient Care">Patient Care</option>
+            </select>
+            <button type="submit" class="btn-primary w-full py-2.5 text-xs font-bold">
+              Find Available Caregivers
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-[#1E293B] text-slate-300 mt-auto border-t border-slate-700 py-6 text-center text-xs text-slate-500">
+    <p>© 2026 Bandhu Caretaker. Compassionate Care Platform.</p>
+  </footer>
+
+  <script>
+    async function loadDashboardData() {
+      try {
+        const res = await fetch('/api/customer/dashboard-summary');
+        const result = await res.json();
+
+        if (result.success && result.data) {
+          const d = result.data;
+          document.getElementById('stat-total').textContent = d.totalBookings;
+          document.getElementById('stat-upcoming').textContent = d.upcomingBookings;
+          document.getElementById('stat-pending').textContent = d.pendingBookings;
+          document.getElementById('stat-completed').textContent = d.completedBookings;
+
+          // Render Bookings
+          const bList = document.getElementById('recent-bookings-list');
+          if (d.recentBookings && d.recentBookings.length > 0) {
+            bList.innerHTML = d.recentBookings.map(b => {
+              const statusClass = b.booking_status === 'Accepted' ? 'badge-approved' :
+                                  b.booking_status === 'Pending' ? 'badge-pending' :
+                                  b.booking_status === 'Completed' ? 'badge-available' : 'badge-rejected';
+
+              return `
+                <div class="p-4 rounded-2xl bg-[#FAF9F5] border border-[#E7EAE6] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div class="flex items-center gap-3">
+                    <img src="${b.caregiver_photo || '/images/caregivers/elder-caregiver.jpg'}" class="w-12 h-12 rounded-xl object-cover border border-[#E7EAE6]">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-mono font-bold text-[#737D76]">${b.booking_reference}</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${statusClass}">${b.booking_status}</span>
+                      </div>
+                      <h4 class="font-bold text-sm text-[#26332D] mt-0.5">${b.caregiver_name}</h4>
+                      <p class="text-xs text-[#737D76]">${b.service_category} • ${b.service_date} (${b.service_time})</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+                    <span class="font-extrabold text-sm text-[#26332D]">${formatCurrency(b.total_amount)}</span>
+                    <a href="/customer/bookings" class="btn-secondary text-xs py-1.5 px-3">Details</a>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          } else {
+            bList.innerHTML = `<div class="py-8 text-center text-[#737D76] text-sm">No bookings yet. <a href="/caregivers" class="text-[#287A57] font-bold underline">Book your first caregiver</a>.</div>`;
+          }
+
+          // Render Chats
+          const cList = document.getElementById('recent-chats-list');
+          if (d.recentConversations && d.recentConversations.length > 0) {
+            cList.innerHTML = d.recentConversations.map(c => `
+              <a href="/customer/chats" class="flex items-center justify-between p-2.5 rounded-xl hover:bg-[#FAF9F5] border border-transparent hover:border-[#E7EAE6] transition">
+                <div class="flex items-center gap-2.5 truncate">
+                  <img src="${c.caregiver_photo || '/images/caregivers/elder-caregiver.jpg'}" class="w-9 h-9 rounded-full object-cover">
+                  <div class="truncate">
+                    <p class="text-xs font-bold text-[#26332D] truncate">${c.caregiver_name}</p>
+                    <p class="text-[11px] text-[#737D76] truncate">${c.last_message || 'Start conversation...'}</p>
+                  </div>
+                </div>
+                ${c.unread_count > 0 ? `<span class="bg-[#287A57] text-white text-[10px] px-2 py-0.5 rounded-full font-bold">${c.unread_count}</span>` : ''}
+              </a>
+            `).join('');
+          } else {
+            cList.innerHTML = `<div class="py-4 text-center text-[#737D76] text-xs">No active chats.</div>`;
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load dashboard:', err);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadDashboardData();
+    });
+  </script>
+</body>
+</html>
+

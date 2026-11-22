@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications - Bandhu Caretaker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="bg-[#FAF9F5] text-[#26332D] flex flex-col min-h-screen">
+
+  <div id="main-navbar"></div>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full space-y-8">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-3xl font-extrabold text-[#26332D]">Notifications</h1>
+        <p class="text-sm text-[#737D76] mt-1">Status updates, messages, and booking notifications.</p>
+      </div>
+      <button onclick="markAllAsRead()" class="btn-secondary text-xs font-bold">
+        Mark All as Read
+      </button>
+    </div>
+
+    <div id="notifications-list" class="bg-white rounded-3xl border border-[#E7EAE6] shadow-sm divide-y divide-[#E7EAE6] overflow-hidden">
+      <div class="p-12 text-center text-[#737D76]">Loading notifications...</div>
+    </div>
+  </main>
+
+  <footer class="bg-[#1E293B] text-slate-300 mt-auto border-t border-slate-700 py-6 text-center text-xs text-slate-500">
+    <p>© 2026 Bandhu Caretaker. Compassionate Care Platform.</p>
+  </footer>
+
+  <script>
+    async function loadNotifications() {
+      const container = document.getElementById('notifications-list');
+      try {
+        const res = await fetch('/api/notifications');
+        const data = await res.json();
+
+        if (data.success && data.data) {
+          if (data.data.length === 0) {
+            container.innerHTML = `
+              <div class="p-12 text-center text-[#737D76]">
+                <p class="text-sm">You have no notifications at this time.</p>
+              </div>
+            `;
+            return;
+          }
+
+          container.innerHTML = data.data.map(n => `
+            <div class="p-5 flex items-start justify-between gap-4 transition ${n.is_read ? 'bg-white' : 'bg-[#FAF9F5]'}">
+              <div class="flex items-start gap-3.5">
+                <div class="w-9 h-9 rounded-full ${n.is_read ? 'bg-slate-100 text-slate-600' : 'bg-[#EAF4ED] text-[#287A57]'} flex items-center justify-center font-bold text-xs flex-shrink-0">
+                  ${n.type.includes('booking') ? '📅' : n.type.includes('message') ? '💬' : '🔔'}
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-[#26332D]">${n.title}</h4>
+                  <p class="text-xs text-[#737D76] mt-0.5 leading-relaxed">${n.message}</p>
+                  <div class="flex items-center gap-4 mt-2">
+                    <span class="text-[11px] text-[#737D76]">${new Date(n.created_at).toLocaleString()}</span>
+                    ${n.link ? `<a href="${n.link}" class="text-xs font-bold text-[#287A57] hover:underline">View Details →</a>` : ''}
+                  </div>
+                </div>
+              </div>
+              ${!n.is_read ? `
+                <button onclick="markRead(${n.id})" class="text-xs text-[#287A57] font-semibold hover:underline flex-shrink-0">
+                  Mark Read
+                </button>
+              ` : ''}
+            </div>
+          `).join('');
+        }
+      } catch (err) {
+        container.innerHTML = `<div class="p-12 text-center text-red-500">Failed to load notifications.</div>`;
+      }
+    }
+
+    async function markRead(id) {
+      try {
+        await fetch(`/api/notifications/${id}/read`, { method: 'PUT' });
+        loadNotifications();
+      } catch (err) {}
+    }
+
+    async function markAllAsRead() {
+      try {
+        await fetch('/api/notifications/mark-all-read', { method: 'PUT' });
+        showToast('All notifications marked as read', 'success');
+        loadNotifications();
+      } catch (err) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', loadNotifications);
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review Moderation & Audit - Bandhu Caretaker Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="bg-[#0B1120] text-slate-100 min-h-screen flex flex-col font-sans">
+
+  <!-- Command Bar -->
+  <header class="bg-[#1E293B] border-b border-slate-700/80 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <a href="/admin/dashboard" class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 font-black flex items-center justify-center text-sm">
+            ⚡
+          </div>
+          <span class="font-black text-lg tracking-wider text-white">BANDHU <span class="text-amber-400 font-mono text-xs">ADMIN</span></span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6 ml-6 text-xs font-mono uppercase tracking-wider text-slate-400">
+          <a href="/admin/dashboard" class="hover:text-white transition">Dashboard</a>
+          <a href="/admin/caregivers" class="hover:text-white transition">Verification</a>
+          <a href="/admin/users" class="hover:text-white transition">Users</a>
+          <a href="/admin/bookings" class="hover:text-white transition">Bookings</a>
+          <a href="/admin/reviews" class="text-amber-400 font-bold">Reviews & Audit</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <a href="/" target="_blank" class="text-xs font-mono text-slate-400 hover:text-white transition hidden sm:inline">
+          View Website ↗
+        </a>
+        <button onclick="handleLogout()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-red-400 font-bold transition">
+          Exit Admin
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-10">
+    <!-- Reviews Section -->
+    <div class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-black text-white tracking-tight">Review Content Moderation</h1>
+          <p class="text-xs text-slate-400 font-mono mt-1">Audit customer feedback from completed bookings. Ensure safety and respect.</p>
+        </div>
+
+        <select id="review-status-filter" class="px-3 py-1.5 bg-[#1E293B] border border-slate-700 rounded-xl text-xs font-mono text-slate-300 focus:outline-none">
+          <option value="All">All Reviews</option>
+          <option value="visible">Visible</option>
+          <option value="hidden">Hidden</option>
+          <option value="flagged">Flagged</option>
+        </select>
+      </div>
+
+      <!-- Reviews Table -->
+      <div class="bg-[#1E293B] rounded-2xl border border-slate-700 overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs font-mono">
+            <thead class="bg-[#0F172A] text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[11px]">
+              <tr>
+                <th class="px-6 py-4">Booking</th>
+                <th class="px-6 py-4">Customer</th>
+                <th class="px-6 py-4">Caregiver</th>
+                <th class="px-6 py-4">Rating</th>
+                <th class="px-6 py-4">Review Text</th>
+                <th class="px-6 py-4">Status</th>
+                <th class="px-6 py-4 text-right">Moderation</th>
+              </tr>
+            </thead>
+            <tbody id="reviews-tbody" class="divide-y divide-slate-800">
+              <tr>
+                <td colspan="7" class="px-6 py-12 text-center text-slate-400 font-mono">Loading reviews...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Administrative Audit Log Trail -->
+    <div class="space-y-4 pt-4 border-t border-slate-800">
+      <div>
+        <h2 class="text-xl font-black text-white font-mono tracking-tight">Administrative Security Audit Trail</h2>
+        <p class="text-xs text-slate-400 font-mono mt-1">Immutable ledger of admin approvals, account suspensions, and moderation events.</p>
+      </div>
+
+      <div class="bg-[#1E293B] rounded-2xl border border-slate-700 overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs font-mono">
+            <thead class="bg-[#0F172A] text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[11px]">
+              <tr>
+                <th class="px-6 py-4">Timestamp</th>
+                <th class="px-6 py-4">Admin</th>
+                <th class="px-6 py-4">Action</th>
+                <th class="px-6 py-4">Target Type / ID</th>
+                <th class="px-6 py-4">Audit Details</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody" class="divide-y divide-slate-800">
+              <tr>
+                <td colspan="5" class="px-6 py-12 text-center text-slate-400 font-mono">Loading audit trail...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-[#0B1120] border-t border-slate-800 py-6 text-center text-xs font-mono text-slate-500">
+    <p>Bandhu Caretaker System Admin Console • Audit logging active</p>
+  </footer>
+
+  <script>
+    async function loadReviews() {
+      const tbody = document.getElementById('reviews-tbody');
+      const status = document.getElementById('review-status-filter').value;
+
+      const query = status !== 'All' ? `?status=${status}` : '';
+
+      try {
+        const res = await fetch(`/api/admin/reviews${query}`);
+        const data = await res.json();
+
+        if (data.success && data.data) {
+          if (data.data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-10 text-center text-slate-500 font-mono">No reviews recorded yet.</td></tr>`;
+            return;
+          }
+
+          tbody.innerHTML = data.data.map(r => {
+            const statusClass = r.status === 'visible' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' :
+                                r.status === 'flagged' ? 'bg-amber-950 text-amber-400 border border-amber-800' :
+                                'bg-red-950 text-red-400 border border-red-800';
+
+            return `
+              <tr class="hover:bg-[#0F172A]/50 transition">
+                <td class="px-6 py-4 font-bold text-slate-300">${r.booking_reference}</td>
+                <td class="px-6 py-4 text-white">${r.customer_name}</td>
+                <td class="px-6 py-4 text-amber-400 font-bold">${r.caregiver_name}</td>
+                <td class="px-6 py-4 text-amber-500 font-bold">★ ${r.rating}</td>
+                <td class="px-6 py-4 text-slate-300 max-w-xs truncate" title="${r.review_text}">"${r.review_text}"</td>
+                <td class="px-6 py-4">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold ${statusClass}">${r.status}</span>
+                </td>
+                <td class="px-6 py-4 text-right">
+                  <div class="inline-flex items-center gap-1.5">
+                    ${r.status !== 'visible' ? `
+                      <button onclick="moderateReview(${r.id}, 'visible')" class="px-2 py-1 bg-emerald-900/60 hover:bg-emerald-800 text-emerald-300 rounded text-[10px] border border-emerald-700">Show</button>
+                    ` : ''}
+                    ${r.status !== 'hidden' ? `
+                      <button onclick="moderateReview(${r.id}, 'hidden')" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-[10px] border border-slate-700">Hide</button>
+                    ` : ''}
+                    ${r.status !== 'flagged' ? `
+                      <button onclick="moderateReview(${r.id}, 'flagged')" class="px-2 py-1 bg-amber-950 hover:bg-amber-900 text-amber-300 rounded text-[10px] border border-amber-800">Flag</button>
+                    ` : ''}
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-10 text-center text-red-500 font-mono">Failed to load reviews.</td></tr>`;
+      }
+    }
+
+    async function loadAuditLogs() {
+      const tbody = document.getElementById('audit-tbody');
+      try {
+        const res = await fetch('/api/admin/audit-logs');
+        const data = await res.json();
+
+        if (data.success && data.data) {
+          if (data.data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-10 text-center text-slate-500 font-mono">No audit events recorded yet.</td></tr>`;
+            return;
+          }
+
+          tbody.innerHTML = data.data.map(l => `
+            <tr class="hover:bg-[#0F172A]/50 transition">
+              <td class="px-6 py-3 text-slate-400 font-mono text-[11px]">${new Date(l.created_at).toLocaleString()}</td>
+              <td class="px-6 py-3 text-white font-bold">${l.admin_name}</td>
+              <td class="px-6 py-3 text-amber-400 font-mono font-bold">${l.action}</td>
+              <td class="px-6 py-3 text-slate-300">${l.target_type} #${l.target_id}</td>
+              <td class="px-6 py-3 text-slate-300">${l.details || 'N/A'}</td>
+            </tr>
+          `).join('');
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-10 text-center text-red-500 font-mono">Failed to load audit logs.</td></tr>`;
+      }
+    }
+
+    async function moderateReview(id, newStatus) {
+      const note = prompt(`Moderation reason for setting review to '${newStatus}':`);
+      if (note === null) return;
+
+      try {
+        const res = await fetch(`/api/admin/reviews/${id}/moderate`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: newStatus, note })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message, 'success');
+          loadReviews();
+          loadAuditLogs();
+        } else {
+          showToast(data.message, 'error');
+        }
+      } catch (err) {
+        showToast('Moderation action failed.', 'error');
+      }
+    }
+
+    document.getElementById('review-status-filter').addEventListener('change', loadReviews);
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadReviews();
+      loadAuditLogs();
+    });
+  </script>
+</body>
+</html>
+
