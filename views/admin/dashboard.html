@@ -42,53 +42,53 @@
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-8">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-7 sm:py-8 flex-1 w-full space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h1 class="text-2xl font-black text-white tracking-tight">System Operations Command Center</h1>
-        <p class="text-xs text-slate-400 font-mono mt-1">Live database analytics & verification oversight.</p>
+        <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight">System Operations Command Center</h1>
+        <p class="text-xs text-slate-400 font-mono mt-0.5">Live database analytics & verification oversight.</p>
       </div>
-      <div class="flex items-center gap-3">
-        <a href="/admin/caregivers" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs font-mono tracking-wider uppercase transition">
+      <div class="flex items-center gap-2.5">
+        <a href="/admin/caregivers" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs font-mono tracking-wider uppercase transition">
           Review Pending Caregivers
         </a>
       </div>
     </div>
 
     <!-- 5 REQUIRED METRIC CARDS + REVENUE & BOOKINGS -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
       <!-- 1. Total Users -->
-      <div class="bg-[#1E293B] p-5 rounded-2xl border border-slate-700 shadow-sm">
-        <span class="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-wider">1. Total Users</span>
-        <p class="text-3xl font-black text-white mt-1 font-mono" id="m-users">0</p>
+      <div class="bg-[#1E293B] p-5 sm:p-6 rounded-2xl border border-slate-700 shadow-sm hover:border-slate-500 transition-colors">
+        <span class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">1. Total Users</span>
+        <p class="text-3xl sm:text-4xl font-black text-white mt-1.5 font-mono" id="m-users">0</p>
         <span class="text-[10px] text-slate-400 mt-1 block">All registered accounts</span>
       </div>
 
       <!-- 2. Total Customers -->
-      <div class="bg-[#1E293B] p-5 rounded-2xl border border-slate-700 shadow-sm">
-        <span class="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-wider">2. Customers</span>
-        <p class="text-3xl font-black text-emerald-400 mt-1 font-mono" id="m-customers">0</p>
+      <div class="bg-[#1E293B] p-5 sm:p-6 rounded-2xl border border-slate-700 shadow-sm hover:border-slate-500 transition-colors">
+        <span class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">2. Customers</span>
+        <p class="text-3xl sm:text-4xl font-black text-emerald-400 mt-1.5 font-mono" id="m-customers">0</p>
         <span class="text-[10px] text-slate-400 mt-1 block">Active service clients</span>
       </div>
 
       <!-- 3. Total Caregivers -->
-      <div class="bg-[#1E293B] p-5 rounded-2xl border border-slate-700 shadow-sm">
-        <span class="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-wider">3. Caregivers</span>
-        <p class="text-3xl font-black text-sky-400 mt-1 font-mono" id="m-caregivers">0</p>
+      <div class="bg-[#1E293B] p-5 sm:p-6 rounded-2xl border border-slate-700 shadow-sm hover:border-slate-500 transition-colors">
+        <span class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">3. Caregivers</span>
+        <p class="text-3xl sm:text-4xl font-black text-sky-400 mt-1.5 font-mono" id="m-caregivers">0</p>
         <span class="text-[10px] text-slate-400 mt-1 block">Healthcare providers</span>
       </div>
 
       <!-- 4. Pending Caregivers -->
-      <div class="bg-[#1E293B] p-5 rounded-2xl border border-amber-500/40 shadow-sm bg-gradient-to-br from-[#1E293B] to-amber-950/20">
-        <span class="text-[11px] font-mono font-bold text-amber-400 uppercase tracking-wider">4. Pending Approval</span>
-        <p class="text-3xl font-black text-amber-400 mt-1 font-mono" id="m-pending">0</p>
+      <div class="bg-[#1E293B] p-5 sm:p-6 rounded-2xl border border-amber-500/40 shadow-sm bg-gradient-to-br from-[#1E293B] to-amber-950/20 hover:border-amber-400/60 transition-colors">
+        <span class="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-wider">4. Pending Approval</span>
+        <p class="text-3xl sm:text-4xl font-black text-amber-400 mt-1.5 font-mono" id="m-pending">0</p>
         <span class="text-[10px] text-amber-300/80 mt-1 block">Action required</span>
       </div>
 
       <!-- 5. Approved Caregivers -->
-      <div class="bg-[#1E293B] p-5 rounded-2xl border border-slate-700 shadow-sm">
-        <span class="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-wider">5. Approved</span>
-        <p class="text-3xl font-black text-emerald-400 mt-1 font-mono" id="m-approved">0</p>
+      <div class="bg-[#1E293B] p-5 sm:p-6 rounded-2xl border border-slate-700 shadow-sm hover:border-slate-500 transition-colors">
+        <span class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">5. Approved</span>
+        <p class="text-3xl sm:text-4xl font-black text-emerald-400 mt-1.5 font-mono" id="m-approved">0</p>
         <span class="text-[10px] text-slate-400 mt-1 block">Active in discovery</span>
       </div>
     </div>
@@ -112,7 +112,7 @@
     <!-- Verification Queue & Recent Bookings -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <!-- Pending Verification Queue -->
-      <div class="lg:col-span-6 bg-[#1E293B] rounded-2xl border border-slate-700 p-6 space-y-4">
+      <div class="lg:col-span-6 bg-[#1E293B] rounded-2xl border border-slate-700 p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-mono font-bold uppercase tracking-wider text-amber-400">Pending Verification Queue</h2>
           <a href="/admin/caregivers?status=Pending" class="text-xs font-mono text-slate-400 hover:text-white">View All →</a>
@@ -124,7 +124,7 @@
       </div>
 
       <!-- Recent Platform Bookings -->
-      <div class="lg:col-span-6 bg-[#1E293B] rounded-2xl border border-slate-700 p-6 space-y-4">
+      <div class="lg:col-span-6 bg-[#1E293B] rounded-2xl border border-slate-700 p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-mono font-bold uppercase tracking-wider text-slate-300">Recent Platform Bookings</h2>
           <a href="/admin/bookings" class="text-xs font-mono text-slate-400 hover:text-white">All Bookings →</a>

@@ -13,22 +13,22 @@
 
   <div id="main-navbar"></div>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full space-y-8">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-8 sm:py-10 flex-1 w-full space-y-6">
     <!-- Header with Verification Status -->
-    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#E7EAE6] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
-      <div class="space-y-1">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#E7EAE6] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div class="space-y-1.5">
         <div class="flex items-center gap-3">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#287A57]">Caregiver Portal</span>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#287A57]">Caregiver Portal</span>
           <span id="verification-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold badge-pending">Verification: Checking...</span>
         </div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#26332D]" id="welcome-text">Caregiver Workspace</h1>
-        <p class="text-sm text-[#737D76]">Manage client booking inquiries, care schedules, and availability status.</p>
+        <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#26332D]" id="welcome-text">Caregiver Workspace</h1>
+        <p class="text-xs sm:text-sm text-[#737D76]">Manage client booking inquiries, care schedules, and availability status.</p>
       </div>
 
       <!-- Availability Quick Toggle -->
       <div class="flex items-center gap-3 bg-[#FAF9F5] p-3 rounded-2xl border border-[#E7EAE6]">
         <span class="text-xs font-bold text-[#737D76]">Status:</span>
-        <select id="quick-availability-select" onchange="updateAvailability(this.value)" class="text-xs font-bold px-3 py-1.5 rounded-xl border border-[#E7EAE6] bg-white focus:outline-none focus:border-[#287A57]">
+        <select id="quick-availability-select" onchange="updateAvailability(this.value)" class="text-xs font-bold px-3.5 py-2 rounded-xl border border-[#E7EAE6] bg-white focus:outline-none focus:border-[#287A57]">
           <option value="available">🟢 Available for Bookings</option>
           <option value="busy">🟡 Busy</option>
           <option value="offline">⚪ Offline</option>
@@ -37,84 +37,84 @@
     </div>
 
     <!-- Incomplete Profile Alert Card -->
-    <div id="incomplete-profile-banner" class="hidden p-6 rounded-3xl bg-amber-50 border border-amber-200 shadow-sm">
+    <div id="incomplete-profile-banner" class="hidden p-5 sm:p-6 rounded-2xl bg-amber-50 border border-amber-200 shadow-sm">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="space-y-1">
+        <div class="space-y-1.5">
           <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-200 text-amber-900">Action Required</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-200 text-amber-900">Action Required</span>
             <span class="text-xs font-semibold text-amber-800" id="incomplete-percentage-text">Profile Incomplete</span>
           </div>
-          <h3 class="text-lg font-bold text-amber-950">Complete Your Professional Caregiver Profile</h3>
-          <p class="text-xs text-amber-800 max-w-2xl leading-relaxed">
+          <h3 class="text-base sm:text-lg font-bold text-amber-950">Complete Your Professional Caregiver Profile</h3>
+          <p class="text-xs sm:text-sm text-amber-800 max-w-2xl leading-relaxed">
             Please fill in your clinical certifications, bio, service rates, and availability schedule. Only complete profiles can be reviewed and approved by administrators for public client discovery.
           </p>
         </div>
-        <a href="/caregiver/profile" class="btn-primary py-2.5 px-6 text-xs font-bold whitespace-nowrap shadow-sm">
+        <a href="/caregiver/profile" class="btn-primary py-2.5 px-5 text-xs sm:text-sm font-bold whitespace-nowrap shadow-sm">
           Complete Your Profile →
         </a>
       </div>
     </div>
 
     <!-- Alert Banner for Pending or Rejected Status -->
-    <div id="status-banner" class="hidden p-6 rounded-3xl border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"></div>
+    <div id="status-banner" class="hidden p-5 sm:p-6 rounded-2xl border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3"></div>
 
     <!-- Profile Completion Card -->
-    <div class="bg-white rounded-3xl p-6 border border-[#E7EAE6] shadow-sm space-y-3">
+    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-[#E7EAE6] shadow-sm space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold text-[#26332D]">Professional Profile Completion</h3>
-        <span id="completion-text" class="text-xs font-extrabold text-[#287A57]">0%</span>
+        <h3 class="text-sm sm:text-base font-bold text-[#26332D]">Professional Profile Completion</h3>
+        <span id="completion-text" class="text-sm font-extrabold text-[#287A57]">0%</span>
       </div>
       <div class="w-full bg-[#FAF9F5] h-3 rounded-full overflow-hidden border border-[#E7EAE6]">
         <div id="completion-bar" class="bg-[#287A57] h-full transition-all duration-500" style="width: 0%"></div>
       </div>
-      <p class="text-xs text-[#737D76]">Complete profiles with clinical certifications receive 4x more customer bookings.</p>
+      <p class="text-[11px] sm:text-xs text-[#737D76]">Complete profiles with clinical certifications receive 4x more customer bookings.</p>
     </div>
 
     <!-- 4 Stats Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      <div class="bg-white p-6 rounded-3xl border border-[#E7EAE6] shadow-sm">
-        <span class="text-xs font-bold text-[#737D76] uppercase">Total Requests</span>
-        <p class="text-3xl font-black text-[#26332D] mt-2" id="stat-requests">0</p>
-        <span class="text-xs text-[#737D76] font-semibold mt-1 inline-block">All booking inquiries</span>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+      <div class="bg-white p-5 sm:p-6 rounded-2xl border border-[#E7EAE6] shadow-sm card-hover-effect">
+        <span class="text-[11px] font-bold text-[#737D76] uppercase">Total Requests</span>
+        <p class="text-2xl sm:text-3xl font-black text-[#26332D] mt-2" id="stat-requests">0</p>
+        <span class="text-[11px] text-[#737D76] font-semibold mt-1 inline-block">All booking inquiries</span>
       </div>
 
-      <div class="bg-white p-6 rounded-3xl border border-[#E7EAE6] shadow-sm">
-        <span class="text-xs font-bold text-[#737D76] uppercase">Accepted Bookings</span>
-        <p class="text-3xl font-black text-[#287A57] mt-2" id="stat-accepted">0</p>
-        <span class="text-xs text-[#287A57] font-semibold mt-1 inline-block">Upcoming confirmed</span>
+      <div class="bg-white p-5 sm:p-6 rounded-2xl border border-[#E7EAE6] shadow-sm card-hover-effect">
+        <span class="text-[11px] font-bold text-[#737D76] uppercase">Accepted Bookings</span>
+        <p class="text-2xl sm:text-3xl font-black text-[#287A57] mt-2" id="stat-accepted">0</p>
+        <span class="text-[11px] text-[#287A57] font-semibold mt-1 inline-block">Upcoming confirmed</span>
       </div>
 
-      <div class="bg-white p-6 rounded-3xl border border-[#E7EAE6] shadow-sm">
-        <span class="text-xs font-bold text-[#737D76] uppercase">Completed Care</span>
-        <p class="text-3xl font-black text-[#1E5E43] mt-2" id="stat-completed">0</p>
-        <span class="text-xs text-[#1E5E43] font-semibold mt-1 inline-block">Fulfilled sessions</span>
+      <div class="bg-white p-5 sm:p-6 rounded-2xl border border-[#E7EAE6] shadow-sm card-hover-effect">
+        <span class="text-[11px] font-bold text-[#737D76] uppercase">Completed Care</span>
+        <p class="text-2xl sm:text-3xl font-black text-[#1E5E43] mt-2" id="stat-completed">0</p>
+        <span class="text-[11px] text-[#1E5E43] font-semibold mt-1 inline-block">Fulfilled sessions</span>
       </div>
 
-      <div class="bg-white p-6 rounded-3xl border border-[#E7EAE6] shadow-sm">
-        <span class="text-xs font-bold text-[#737D76] uppercase">Unread Messages</span>
-        <p class="text-3xl font-black text-amber-600 mt-2" id="stat-messages">0</p>
-        <span class="text-xs text-amber-600 font-semibold mt-1 inline-block">From prospective clients</span>
+      <div class="bg-white p-5 sm:p-6 rounded-2xl border border-[#E7EAE6] shadow-sm card-hover-effect">
+        <span class="text-[11px] font-bold text-[#737D76] uppercase">Unread Messages</span>
+        <p class="text-2xl sm:text-3xl font-black text-amber-600 mt-2" id="stat-messages">0</p>
+        <span class="text-[11px] text-amber-600 font-semibold mt-1 inline-block">From prospective clients</span>
       </div>
     </div>
 
     <!-- Main Grid: Pending Requests & Upcoming Bookings -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-7">
       <!-- Left: Pending Requests -->
-      <div class="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 border border-[#E7EAE6] shadow-sm space-y-6">
+      <div class="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 border border-[#E7EAE6] shadow-sm space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-xl font-bold text-[#26332D]">New Booking Requests</h2>
+          <h2 class="text-lg sm:text-xl font-bold text-[#26332D]">New Booking Requests</h2>
           <a href="/caregiver/requests" class="text-xs font-bold text-[#287A57] hover:underline">View All →</a>
         </div>
 
-        <div id="pending-requests-list" class="space-y-4">
-          <div class="py-8 text-center text-[#737D76]">Loading requests...</div>
+        <div id="pending-requests-list" class="space-y-3">
+          <div class="py-6 text-center text-[#737D76] text-xs">Loading requests...</div>
         </div>
       </div>
 
       <!-- Right: Upcoming Confirmed Sessions -->
       <div class="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 border border-[#E7EAE6] shadow-sm space-y-6">
         <div class="flex items-center justify-between">
-          <h2 class="text-xl font-bold text-[#26332D]">Upcoming Care Sessions</h2>
+          <h2 class="text-lg sm:text-xl font-bold text-[#26332D]">Upcoming Care Sessions</h2>
           <a href="/caregiver/bookings" class="text-xs font-bold text-[#287A57] hover:underline">Manage Bookings →</a>
         </div>
 

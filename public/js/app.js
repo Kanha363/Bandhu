@@ -78,20 +78,20 @@ function renderGuestNav(container) {
   const currentPath = window.location.pathname;
   container.innerHTML = `
     <header class="sticky top-0 z-50 bg-[#FAF9F5]/95 backdrop-blur-md border-b border-[#E7EAE6]">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 h-16 sm:h-18 flex items-center justify-between">
         <!-- Logo -->
         <a href="/" class="flex items-center gap-2.5 group">
-          <div class="w-9 h-9 rounded-xl bg-[#287A57] flex items-center justify-center text-white font-bold text-lg shadow-sm">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#287A57] flex items-center justify-center text-white font-bold text-lg sm:text-xl shadow-sm transition-transform duration-200 group-hover:scale-105">
             B
           </div>
           <div class="flex flex-col">
-            <span class="font-extrabold text-lg tracking-tight text-[#26332D] leading-none">Bandhu</span>
-            <span class="text-[10px] font-semibold text-[#287A57] tracking-wider uppercase">Caretaker</span>
+            <span class="font-extrabold text-lg sm:text-xl tracking-tight text-[#26332D] leading-none">Bandhu</span>
+            <span class="text-[10px] sm:text-xs font-semibold text-[#287A57] tracking-wider uppercase">Caretaker</span>
           </div>
         </a>
 
         <!-- Center Links -->
-        <nav class="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium text-[#737D76]">
+        <nav class="hidden md:flex items-center gap-6 lg:gap-8 text-sm sm:text-[15px] font-medium text-[#737D76]">
           <a href="/" class="${currentPath === '/' ? 'text-[#287A57] font-semibold' : 'hover:text-[#26332D]'} transition">Home</a>
           <a href="/caregivers" class="${currentPath === '/caregivers' ? 'text-[#287A57] font-semibold' : 'hover:text-[#26332D]'} transition">Find Caregivers</a>
           <a href="/services" class="${currentPath === '/services' ? 'text-[#287A57] font-semibold' : 'hover:text-[#26332D]'} transition">Services</a>
@@ -100,9 +100,9 @@ function renderGuestNav(container) {
         </nav>
 
         <!-- Right Guest Actions -->
-        <div class="hidden md:flex items-center gap-3">
-          <a href="/login" class="text-sm font-semibold text-[#26332D] hover:text-[#287A57] px-3 py-1.5 transition">Login</a>
-          <a href="/register-customer" class="btn-primary text-xs sm:text-sm py-2 px-4 shadow-sm">Get Started</a>
+        <div class="hidden md:flex items-center gap-3.5">
+          <a href="/login" class="text-sm sm:text-[15px] font-semibold text-[#26332D] hover:text-[#287A57] px-3.5 py-2 transition">Login</a>
+          <a href="/register-customer" class="btn-primary text-xs sm:text-sm py-2.5 px-5 shadow-sm">Get Started</a>
         </div>
 
         <!-- Mobile Menu Button -->
@@ -223,20 +223,20 @@ function renderAuthNav(container, user) {
 
   container.innerHTML = `
     <header class="sticky top-0 z-50 bg-[#FAF9F5]/95 backdrop-blur-md border-b border-[#E7EAE6]">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 h-16 sm:h-18 flex items-center justify-between">
         <!-- Logo -->
         <a href="/" class="flex items-center gap-2.5 group">
-          <div class="w-9 h-9 rounded-xl bg-[#287A57] flex items-center justify-center text-white font-bold text-lg shadow-sm">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#287A57] flex items-center justify-center text-white font-bold text-lg sm:text-xl shadow-sm transition-transform duration-200 group-hover:scale-105">
             B
           </div>
           <div class="flex flex-col">
-            <span class="font-extrabold text-lg tracking-tight text-[#26332D] leading-none">Bandhu</span>
-            <span class="text-[10px] font-semibold text-[#287A57] tracking-wider uppercase">Caretaker</span>
+            <span class="font-extrabold text-lg sm:text-xl tracking-tight text-[#26332D] leading-none">Bandhu</span>
+            <span class="text-[10px] sm:text-xs font-semibold text-[#287A57] tracking-wider uppercase">Caretaker</span>
           </div>
         </a>
 
         <!-- Center Links -->
-        <nav class="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium text-[#737D76]">
+        <nav class="hidden md:flex items-center gap-6 lg:gap-8 text-sm sm:text-[15px] font-medium text-[#737D76]">
           <a href="/" class="${currentPath === '/' ? 'text-[#287A57] font-semibold' : 'hover:text-[#26332D]'} transition">Home</a>
           <a href="/caregivers" class="${currentPath === '/caregivers' ? 'text-[#287A57] font-semibold' : 'hover:text-[#26332D]'} transition">Find Caregivers</a>
           <a href="/services" class="${currentPath === '/services' ? 'text-[#287A57] font-semibold' : 'hover:text-[#26332D]'} transition">Services</a>

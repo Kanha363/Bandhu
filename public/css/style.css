@@ -21,36 +21,91 @@ html, body {
   min-height: 100dvh;
   margin: 0;
   padding: 0;
+  background-color: var(--warm-bg);
 }
 
 body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background-color: var(--warm-bg);
   color: var(--dark-text);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
-/* Fluid Heading Typography */
+/* ==========================================================================
+   GLOBAL CONTENT WIDTH & CONTAINER EXPANSION
+   Fixes narrow layout across ALL pages, utilizing screen space properly
+   ========================================================================== */
+.max-w-7xl,
+.max-w-6xl,
+.container {
+  max-width: min(94vw, 1540px) !important;
+  width: 100% !important;
+}
+
+.max-w-5xl {
+  max-width: min(94vw, 1380px) !important;
+  width: 100% !important;
+}
+
+.max-w-4xl {
+  max-width: min(94vw, 1240px) !important;
+  width: 100% !important;
+}
+
+.max-w-3xl {
+  max-width: min(92vw, 1080px) !important;
+  width: 100% !important;
+}
+
+.max-w-2xl {
+  max-width: min(92vw, 860px) !important;
+  width: 100% !important;
+}
+
+/* Auth Cards & Forms: generous desktop width instead of narrow mobile frame */
+.max-w-md {
+  max-width: min(94vw, 580px) !important;
+  width: 100% !important;
+}
+
+.max-w-lg {
+  max-width: min(94vw, 680px) !important;
+  width: 100% !important;
+}
+
+.max-w-xl {
+  max-width: min(94vw, 780px) !important;
+  width: 100% !important;
+}
+
+/* Auth layout: center cards with more breathing room on desktop */
+.auth-card-responsive {
+  max-width: min(94vw, 580px) !important;
+  width: 100% !important;
+}
+
+/* Fluid Heading Typography with confident sizing */
 h1 {
-  font-size: clamp(1.75rem, 1.25rem + 1.5vw, 2.75rem);
-  line-height: 1.18;
+  font-size: clamp(2rem, 1.5rem + 1.8vw, 3.25rem);
+  line-height: 1.16;
+  letter-spacing: -0.02em;
 }
 
 h2 {
-  font-size: clamp(1.35rem, 1.05rem + 1vw, 2.15rem);
-  line-height: 1.25;
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.35rem);
+  line-height: 1.22;
+  letter-spacing: -0.015em;
 }
 
 h3 {
-  font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.35rem);
-  line-height: 1.3;
+  font-size: clamp(1.15rem, 1rem + 0.5vw, 1.5rem);
+  line-height: 1.28;
 }
 
 /* Custom scrollbars */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
   background: #f1f3f0;
@@ -69,11 +124,66 @@ h3 {
   min-width: 0;
 }
 
-/* Transitions & utility classes */
+/* ==========================================================================
+   SUBTLE HOVER EFFECTS, SMOOTH TRANSITIONS & LIGHT ANIMATIONS
+   ========================================================================== */
 .transition-smooth {
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Interactive Card Elevation & Polish */
+.card-hover-effect,
+.bg-white.rounded-3xl,
+.bg-\[\#FAF9F5\].rounded-3xl {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.2s ease;
+}
+
+.card-hover-effect:hover,
+.bg-white.rounded-3xl:hover,
+.bg-\[\#FAF9F5\].rounded-3xl:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px -8px rgba(40, 122, 87, 0.1), 0 6px 12px -4px rgba(0, 0, 0, 0.04);
+  border-color: #d1ddd5;
+}
+
+/* Interactive Card Image subtle scale */
+.group img {
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.group:hover img {
+  transform: scale(1.035);
+}
+
+/* Smooth Form Control Focus Rings */
+input, select, textarea {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--primary-emerald) !important;
+  box-shadow: 0 0 0 3px rgba(40, 122, 87, 0.14) !important;
+  outline: none !important;
+}
+
+/* Smooth Page Load Entry Animation (respecting user reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  main {
+    animation: pageFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
+@keyframes pageFadeIn {
+  from {
+    opacity: 0.94;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Badges */
 .badge-approved {
   background-color: #EAF4ED;
   color: #1E5E43;
@@ -107,14 +217,16 @@ h3 {
   color: #4B5563;
 }
 
-/* Button variants */
+/* Button variants with smooth elevation */
 .btn-primary {
   background-color: var(--primary-emerald);
   color: #ffffff;
-  padding: 0.55rem 1.25rem;
+  padding: 0.65rem 1.4rem;
   font-weight: 600;
   border-radius: 0.75rem;
-  transition: all 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.2s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -124,17 +236,22 @@ h3 {
 }
 .btn-primary:hover {
   background-color: var(--dark-emerald);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(40, 122, 87, 0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -4px rgba(40, 122, 87, 0.3);
+}
+.btn-primary:active {
+  transform: translateY(0);
 }
 
 .btn-secondary {
   background-color: var(--soft-mint);
   color: var(--dark-emerald);
-  padding: 0.55rem 1.25rem;
+  padding: 0.65rem 1.4rem;
   font-weight: 600;
   border-radius: 0.75rem;
-  transition: all 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.2s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -144,16 +261,25 @@ h3 {
 }
 .btn-secondary:hover {
   background-color: #dbece0;
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 16px -4px rgba(40, 122, 87, 0.15);
+}
+.btn-secondary:active {
+  transform: translateY(0);
 }
 
 .btn-outline {
   background-color: transparent;
   border: 1.5px solid var(--border-color);
   color: var(--dark-text);
-  padding: 0.55rem 1.25rem;
+  padding: 0.65rem 1.4rem;
   font-weight: 600;
   border-radius: 0.75rem;
-  transition: all 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.2s ease,
+              color 0.2s ease,
+              background-color 0.2s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -165,71 +291,57 @@ h3 {
   border-color: var(--primary-emerald);
   color: var(--primary-emerald);
   background-color: #ffffff;
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.06);
+}
+.btn-outline:active {
+  transform: translateY(0);
 }
 
-/* Screen adaptation for standard 14" (1366x768) and 15.6" (1920x1080 scaled) laptops */
-@media (max-width: 1536px), (max-height: 850px) {
-  .btn-primary, .btn-secondary, .btn-outline {
-    padding: 0.5rem 1.1rem;
-    font-size: 0.875rem;
-  }
-
-  .form-control-compact {
-    padding: 0.5rem 0.75rem !important;
-    font-size: 0.875rem !important;
-  }
+/* Modals */
+.modal-container-responsive {
+  max-height: calc(100dvh - 3rem);
 }
 
-/* Height-constrained laptop viewports (e.g. 1366x768 browser content area ~630-680px) */
-@media (max-height: 800px) {
-  /* Modals */
-  .modal-container-responsive {
-    max-height: calc(100dvh - 2.5rem) !important;
-    padding: 1.25rem !important;
-  }
-
-  /* Spacing */
-  .auth-card-responsive {
-    padding: 1.5rem !important;
-    margin-block: 0.75rem !important;
-  }
-
-  /* Chat height adaptation */
-  .chat-box-responsive {
-    min-height: 380px !important;
-    max-height: calc(100dvh - 11rem) !important;
-  }
+/* Chat box sizing */
+.chat-box-responsive {
+  min-height: 480px;
+  height: clamp(520px, 72vh, 760px);
 }
 
-/* Table layout helpers */
+/* Table layout styling */
 .table-compact th,
 .table-compact td {
-  padding: 0.65rem 1rem;
+  padding: 0.85rem 1.25rem;
 }
 
-/* Toast container */
+tr.hover-row {
+  transition: background-color 0.15s ease;
+}
+
+/* Toast notifications */
 #toast-container {
   position: fixed;
-  bottom: 1.25rem;
-  right: 1.25rem;
+  bottom: 1.5rem;
+  right: 1.5rem;
   z-index: 9999;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.6rem;
   pointer-events: none;
 }
 .toast {
   pointer-events: auto;
-  min-width: 260px;
-  max-width: 380px;
-  padding: 0.75rem 1.1rem;
-  border-radius: 0.75rem;
-  font-size: 0.875rem;
+  min-width: 280px;
+  max-width: 420px;
+  padding: 0.85rem 1.25rem;
+  border-radius: 0.85rem;
+  font-size: 0.925rem;
   font-weight: 500;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 12px 28px -5px rgba(0, 0, 0, 0.12), 0 8px 12px -6px rgba(0, 0, 0, 0.08);
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.75rem;
   animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 @keyframes slideIn {

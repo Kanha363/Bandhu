@@ -41,7 +41,7 @@
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-6">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-8 sm:py-10 flex-1 w-full space-y-6">
     <div>
       <h1 class="text-2xl font-black text-white tracking-tight">Platform Users Directory</h1>
       <p class="text-xs text-slate-400 font-mono mt-1">Audit customer, caregiver, and administrator security statuses.</p>
@@ -74,14 +74,14 @@
     <div class="bg-[#1E293B] rounded-2xl border border-slate-700 overflow-hidden shadow-sm">
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs font-mono">
-          <thead class="bg-[#0F172A] text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[11px]">
+          <thead class="bg-[#0F172A] text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[10px] sm:text-[11px]">
             <tr>
-              <th class="px-6 py-4">User</th>
-              <th class="px-6 py-4">Role</th>
-              <th class="px-6 py-4">Contact Phone</th>
-              <th class="px-6 py-4">Status</th>
-              <th class="px-6 py-4">Registered Date</th>
-              <th class="px-6 py-4 text-right">Security Actions</th>
+              <th class="px-4 py-3 sm:px-5">User</th>
+              <th class="px-4 py-3 sm:px-5">Role</th>
+              <th class="px-4 py-3 sm:px-5">Contact Phone</th>
+              <th class="px-4 py-3 sm:px-5">Status</th>
+              <th class="px-4 py-3 sm:px-5">Registered Date</th>
+              <th class="px-4 py-3 sm:px-5 text-right">Security Actions</th>
             </tr>
           </thead>
           <tbody id="users-tbody" class="divide-y divide-slate-800">
@@ -131,24 +131,24 @@
 
             return `
               <tr class="hover:bg-[#0F172A]/50 transition">
-                <td class="px-6 py-4">
-                  <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold flex items-center justify-center text-xs border border-slate-700">
+                <td class="px-4 py-2.5 sm:px-5 sm:py-3">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 font-bold flex items-center justify-center text-xs border border-slate-700">
                       ${u.full_name ? u.full_name[0] : 'U'}
                     </div>
                     <div>
                       <p class="font-bold text-white text-xs">${u.full_name}</p>
-                      <p class="text-[11px] text-slate-400">${u.email}</p>
+                      <p class="text-[10px] text-slate-400">${u.email}</p>
                     </div>
                   </div>
                 </td>
-                <td class="px-6 py-4">${roleBadge}</td>
-                <td class="px-6 py-4 text-slate-300">${u.mobile_number}</td>
-                <td class="px-6 py-4">
+                <td class="px-4 py-2.5 sm:px-5 sm:py-3">${roleBadge}</td>
+                <td class="px-4 py-2.5 sm:px-5 sm:py-3 text-slate-300">${u.mobile_number}</td>
+                <td class="px-4 py-2.5 sm:px-5 sm:py-3">
                   <span class="px-2 py-0.5 rounded text-[10px] font-bold ${statusClass}">${u.account_status}</span>
                 </td>
-                <td class="px-6 py-4 text-slate-400">${new Date(u.created_at).toLocaleDateString()}</td>
-                <td class="px-6 py-4 text-right">
+                <td class="px-4 py-2.5 sm:px-5 sm:py-3 text-slate-400">${new Date(u.created_at).toLocaleDateString()}</td>
+                <td class="px-4 py-2.5 sm:px-5 sm:py-3 text-right">
                   ${u.role !== 'admin' ? `
                     <div class="inline-flex items-center gap-1.5">
                       ${u.account_status !== 'active' ? `

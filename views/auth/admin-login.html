@@ -10,34 +10,34 @@
 </head>
 <body class="bg-[#0F172A] text-slate-100 min-h-screen flex flex-col justify-center items-center p-4 sm:p-6">
 
-  <div class="max-w-md w-full bg-[#1E293B] rounded-3xl p-8 sm:p-10 border border-slate-700 shadow-2xl space-y-6">
-    <div class="text-center space-y-2">
-      <div class="w-14 h-14 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center mx-auto text-2xl font-black">
+  <div class="max-w-md w-full bg-[#1E293B] rounded-3xl p-8 sm:p-10 border border-slate-700 shadow-2xl space-y-6 auth-card-responsive">
+    <div class="text-center space-y-1.5">
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center mx-auto text-xl font-black">
         ⚡
       </div>
-      <h1 class="text-2xl font-black tracking-tight text-white">Admin Command Center</h1>
-      <p class="text-xs text-slate-400 font-mono">BANDHU CARETAKER • AUTHORIZED PERSONNEL ONLY</p>
+      <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">Admin Command Center</h1>
+      <p class="text-[11px] text-slate-400 font-mono">BANDHU CARETAKER • AUTHORIZED PERSONNEL ONLY</p>
     </div>
 
-    <div id="error-banner" class="hidden p-4 rounded-xl bg-red-950/60 border border-red-800 text-red-300 text-xs font-mono"></div>
+    <div id="error-banner" class="hidden p-3 rounded-xl bg-red-950/60 border border-red-800 text-red-300 text-xs font-mono"></div>
 
-    <form id="admin-login-form" class="space-y-4">
+    <form id="admin-login-form" class="space-y-3.5">
       <div>
-        <label class="block text-xs font-mono font-bold text-slate-300 mb-1 uppercase tracking-wider">Admin Email</label>
-        <input type="email" id="email" required placeholder="admin@bandhu.com" class="w-full px-4 py-3 bg-[#0F172A] border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500 font-mono transition">
+        <label class="block text-[11px] font-mono font-bold text-slate-300 mb-1 uppercase tracking-wider">Admin Email</label>
+        <input type="email" id="email" required placeholder="admin@bandhu.com" class="w-full px-3.5 py-2.5 bg-[#0F172A] border border-slate-700 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500 font-mono transition">
       </div>
 
       <div>
-        <label class="block text-xs font-mono font-bold text-slate-300 mb-1 uppercase tracking-wider">Access Key / Password</label>
-        <input type="password" id="password" required placeholder="••••••••••••" class="w-full px-4 py-3 bg-[#0F172A] border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500 font-mono transition">
+        <label class="block text-[11px] font-mono font-bold text-slate-300 mb-1 uppercase tracking-wider">Access Key / Password</label>
+        <input type="password" id="password" required placeholder="••••••••••••" class="w-full px-3.5 py-2.5 bg-[#0F172A] border border-slate-700 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500 font-mono transition">
       </div>
 
-      <button type="submit" id="submit-btn" class="w-full py-3.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl text-sm font-mono tracking-wider uppercase transition shadow-lg shadow-amber-500/20">
+      <button type="submit" id="submit-btn" class="w-full py-2.5 sm:py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl text-xs sm:text-sm font-mono tracking-wider uppercase transition shadow-lg shadow-amber-500/20">
         Authenticate Session
       </button>
     </form>
 
-    <div class="pt-4 border-t border-slate-700 text-center">
+    <div class="pt-3 border-t border-slate-700 text-center">
       <a href="/" class="text-xs font-mono text-slate-400 hover:text-white transition">← Return to Public Homepage</a>
     </div>
   </div>

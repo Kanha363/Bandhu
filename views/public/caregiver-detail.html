@@ -13,9 +13,9 @@
 
   <div id="main-navbar"></div>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1 w-full">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-8 sm:py-10 flex-1 w-full">
     <!-- Breadcrumb -->
-    <nav class="mb-4 text-xs sm:text-sm text-[#737D76] flex items-center gap-2">
+    <nav class="mb-5 text-xs sm:text-sm text-[#737D76] flex items-center gap-2">
       <a href="/" class="hover:underline">Home</a>
       <span>/</span>
       <a href="/caregivers" class="hover:underline">Caregivers</a>
@@ -32,8 +32,8 @@
   </main>
 
   <!-- Booking Modal -->
-  <div id="booking-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-[#E7EAE6] relative modal-container-responsive">
+  <div id="booking-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-[#E7EAE6] relative modal-container-responsive">
       <button id="close-booking-modal" class="absolute top-4 right-4 text-[#737D76] hover:text-[#26332D] text-xl font-bold p-1">✕</button>
 
       <h2 class="text-xl sm:text-2xl font-extrabold text-[#26332D] mb-1">Book Caregiver</h2>
@@ -115,10 +115,10 @@
 
           container.innerHTML = `
             <!-- Top Hero Card -->
-            <div class="bg-white rounded-3xl p-6 sm:p-10 border border-[#E7EAE6] shadow-sm">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 md:p-10 border border-[#E7EAE6] shadow-sm">
               <div class="flex flex-col md:flex-row gap-8 items-start">
-                <!-- Large Photo -->
-                <div class="w-full md:w-64 h-64 flex-shrink-0 relative">
+                <!-- Photo -->
+                <div class="w-full sm:w-56 sm:h-56 md:w-64 md:h-64 flex-shrink-0 relative">
                   <img src="${photo}" alt="${currentCaregiver.full_name}" class="w-full h-full object-cover rounded-2xl border border-[#E7EAE6] shadow-sm">
                   <span class="absolute top-3 right-3 text-xs font-bold px-3 py-1 rounded-full ${currentCaregiver.availability_status === 'available' ? 'badge-available' : 'badge-busy'}">
                     ${currentCaregiver.availability_status === 'available' ? 'Available' : 'Busy'}
@@ -134,13 +134,13 @@
                     <span class="text-xs font-semibold px-2.5 py-1 rounded-full badge-approved">
                       ✓ Admin Verified
                     </span>
-                    <span class="text-sm font-bold text-amber-600">${starsText}</span>
+                    <span class="text-xs sm:text-sm font-bold text-amber-600">${starsText}</span>
                   </div>
 
-                  <h1 class="text-3xl font-extrabold text-[#26332D]">${currentCaregiver.full_name}</h1>
-                  <p class="text-base text-[#287A57] font-semibold">${currentCaregiver.qualification || 'Certified Nursing Assistant'}</p>
+                  <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#26332D]">${currentCaregiver.full_name}</h1>
+                  <p class="text-base sm:text-lg text-[#287A57] font-semibold">${currentCaregiver.qualification || 'Certified Nursing Assistant'}</p>
 
-                  <div class="flex flex-wrap gap-6 text-sm text-[#737D76] pt-1">
+                  <div class="flex flex-wrap gap-6 text-xs sm:text-sm text-[#737D76] pt-1">
                     <div><span class="font-bold text-[#26332D]">${currentCaregiver.experience_years} Years</span> of Experience</div>
                     <div>Location: <span class="font-bold text-[#26332D]">${currentCaregiver.city || 'Bengaluru'}, ${currentCaregiver.state || 'India'}</span></div>
                   </div>
@@ -148,32 +148,32 @@
                   <!-- Rate Box & Availability -->
                   <div class="pt-4 border-t border-[#E7EAE6] grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <span class="text-xs text-[#737D76]">Hourly Rate</span>
-                      <p class="text-xl font-black text-[#26332D]">${formatCurrency(currentCaregiver.hourly_rate)}<span class="text-xs font-normal text-[#737D76]">/hr</span></p>
+                      <span class="text-[11px] text-[#737D76]">Hourly Rate</span>
+                      <p class="text-lg font-black text-[#26332D]">${formatCurrency(currentCaregiver.hourly_rate)}<span class="text-xs font-normal text-[#737D76]">/hr</span></p>
                     </div>
                     <div>
-                      <span class="text-xs text-[#737D76]">Full Day (8h)</span>
-                      <p class="text-xl font-black text-[#26332D]">${formatCurrency(currentCaregiver.daily_rate)}<span class="text-xs font-normal text-[#737D76]">/day</span></p>
+                      <span class="text-[11px] text-[#737D76]">Full Day (8h)</span>
+                      <p class="text-lg font-black text-[#26332D]">${formatCurrency(currentCaregiver.daily_rate)}<span class="text-xs font-normal text-[#737D76]">/day</span></p>
                     </div>
                     <div>
-                      <span class="text-xs text-[#737D76]">Schedule & Shift</span>
+                      <span class="text-[11px] text-[#737D76]">Schedule & Shift</span>
                       <p class="text-xs font-bold text-[#287A57]">${currentCaregiver.availability_days || 'Mon - Sat'}</p>
                       <p class="text-[11px] text-[#737D76]">${currentCaregiver.availability_timings || '09:00 AM - 06:00 PM'}</p>
                     </div>
                   </div>
 
                   <!-- CTA Buttons -->
-                  <div class="pt-4 flex flex-wrap items-center gap-4">
-                    <button onclick="handleInitiateChat()" class="btn-secondary px-6 py-3 font-bold text-sm">
+                  <div class="pt-3 flex flex-wrap items-center gap-3">
+                    <button onclick="handleInitiateChat()" class="btn-secondary px-5 py-2.5 font-bold text-xs sm:text-sm">
                       <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
                       </svg>
                       Chat Now
                     </button>
-                    <button onclick="openBookingModal()" class="btn-primary px-8 py-3 font-bold text-sm">
+                    <button onclick="openBookingModal()" class="btn-primary px-6 py-2.5 font-bold text-xs sm:text-sm">
                       Book Caregiver
                     </button>
-                    <button onclick="toggleSaveCaregiver(${currentCaregiver.id}, this)" class="btn-outline px-4 py-3 font-bold text-sm" title="Save to Favorites">
+                    <button onclick="toggleSaveCaregiver(${currentCaregiver.id}, this)" class="btn-outline px-3.5 py-2.5 font-bold text-xs sm:text-sm" title="Save to Favorites">
                       ♥ Save
                     </button>
                   </div>
@@ -182,15 +182,15 @@
             </div>
 
             <!-- About Section -->
-            <div class="bg-white rounded-3xl p-8 border border-[#E7EAE6] shadow-sm">
-              <h2 class="text-xl font-bold text-[#26332D] mb-4">About ${currentCaregiver.full_name}</h2>
-              <p class="text-[#737D76] text-base leading-relaxed whitespace-pre-line">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#E7EAE6] shadow-sm">
+              <h2 class="text-lg sm:text-xl font-bold text-[#26332D] mb-3">About ${currentCaregiver.full_name}</h2>
+              <p class="text-[#737D76] text-xs sm:text-sm leading-relaxed whitespace-pre-line">
                 ${currentCaregiver.bio || 'Professional caregiver committed to delivering the highest level of dignified, patient and compassionate home assistance.'}
               </p>
             </div>
 
             <!-- Authentic Reviews Section -->
-            <div class="bg-white rounded-3xl p-8 border border-[#E7EAE6] shadow-sm">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#E7EAE6] shadow-sm">
               <div class="flex items-center justify-between mb-6">
                 <div>
                   <h2 class="text-xl font-bold text-[#26332D]">Client Reviews</h2>

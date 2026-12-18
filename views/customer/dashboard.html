@@ -13,67 +13,67 @@
 
   <div id="main-navbar"></div>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full space-y-8">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-8 sm:py-10 flex-1 w-full space-y-6">
     <!-- Welcome Banner -->
-    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#E7EAE6] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
-      <div class="space-y-1">
-        <span class="text-xs font-bold uppercase tracking-wider text-[#287A57]">Customer Portal</span>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#26332D]" id="welcome-text">Welcome Back!</h1>
-        <p class="text-sm text-[#737D76]">Manage your homecare schedules, communicate with caregivers, and track services.</p>
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#E7EAE6] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div class="space-y-1.5">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-[#287A57]">Customer Portal</span>
+        <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#26332D]" id="welcome-text">Welcome Back!</h1>
+        <p class="text-xs sm:text-sm text-[#737D76]">Manage your homecare schedules, communicate with caregivers, and track services.</p>
       </div>
       <div class="flex items-center gap-3">
-        <a href="/caregivers" class="btn-primary text-sm">Find New Caregiver</a>
-        <a href="/customer/profile" class="btn-secondary text-sm">Edit Profile</a>
+        <a href="/caregivers" class="btn-primary text-xs sm:text-sm py-2.5 px-4">Find New Caregiver</a>
+        <a href="/customer/profile" class="btn-secondary text-xs sm:text-sm py-2.5 px-4">Edit Profile</a>
       </div>
     </div>
 
     <!-- 4 Metric Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      <div class="bg-white p-6 rounded-3xl border border-[#E7EAE6] shadow-sm">
-        <span class="text-xs font-bold text-[#737D76] uppercase">Total Bookings</span>
-        <p class="text-3xl font-black text-[#26332D] mt-2" id="stat-total">0</p>
-        <span class="text-xs text-[#287A57] font-semibold mt-1 inline-block">All time</span>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+      <div class="bg-white p-5 sm:p-6 rounded-2xl border border-[#E7EAE6] shadow-sm card-hover-effect">
+        <span class="text-[11px] font-bold text-[#737D76] uppercase">Total Bookings</span>
+        <p class="text-2xl sm:text-3xl font-black text-[#26332D] mt-2" id="stat-total">0</p>
+        <span class="text-[11px] text-[#287A57] font-semibold mt-1 inline-block">All time</span>
       </div>
 
-      <div class="bg-white p-6 rounded-3xl border border-[#E7EAE6] shadow-sm">
-        <span class="text-xs font-bold text-[#737D76] uppercase">Upcoming Bookings</span>
-        <p class="text-3xl font-black text-[#287A57] mt-2" id="stat-upcoming">0</p>
-        <span class="text-xs text-[#287A57] font-semibold mt-1 inline-block">Confirmed & scheduled</span>
+      <div class="bg-white p-5 sm:p-6 rounded-2xl border border-[#E7EAE6] shadow-sm card-hover-effect">
+        <span class="text-[11px] font-bold text-[#737D76] uppercase">Upcoming Bookings</span>
+        <p class="text-2xl sm:text-3xl font-black text-[#287A57] mt-2" id="stat-upcoming">0</p>
+        <span class="text-[11px] text-[#287A57] font-semibold mt-1 inline-block">Confirmed & scheduled</span>
       </div>
 
-      <div class="bg-white p-6 rounded-3xl border border-[#E7EAE6] shadow-sm">
-        <span class="text-xs font-bold text-[#737D76] uppercase">Pending Requests</span>
-        <p class="text-3xl font-black text-amber-600 mt-2" id="stat-pending">0</p>
-        <span class="text-xs text-amber-600 font-semibold mt-1 inline-block">Awaiting caregiver reply</span>
+      <div class="bg-white p-5 sm:p-6 rounded-2xl border border-[#E7EAE6] shadow-sm card-hover-effect">
+        <span class="text-[11px] font-bold text-[#737D76] uppercase">Pending Requests</span>
+        <p class="text-2xl sm:text-3xl font-black text-amber-600 mt-2" id="stat-pending">0</p>
+        <span class="text-[11px] text-amber-600 font-semibold mt-1 inline-block">Awaiting caregiver reply</span>
       </div>
 
-      <div class="bg-white p-6 rounded-3xl border border-[#E7EAE6] shadow-sm">
-        <span class="text-xs font-bold text-[#737D76] uppercase">Completed Sessions</span>
-        <p class="text-3xl font-black text-[#1E5E43] mt-2" id="stat-completed">0</p>
-        <span class="text-xs text-[#1E5E43] font-semibold mt-1 inline-block">Successfully fulfilled</span>
+      <div class="bg-white p-5 sm:p-6 rounded-2xl border border-[#E7EAE6] shadow-sm card-hover-effect">
+        <span class="text-[11px] font-bold text-[#737D76] uppercase">Completed Sessions</span>
+        <p class="text-2xl sm:text-3xl font-black text-[#1E5E43] mt-2" id="stat-completed">0</p>
+        <span class="text-[11px] text-[#1E5E43] font-semibold mt-1 inline-block">Successfully fulfilled</span>
       </div>
     </div>
 
     <!-- Main Grid: Bookings & Conversations -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-7">
       <!-- Left: Recent Bookings -->
-      <div class="lg:col-span-8 bg-white rounded-3xl p-6 sm:p-8 border border-[#E7EAE6] shadow-sm space-y-6">
+      <div class="lg:col-span-8 bg-white rounded-3xl p-6 sm:p-8 border border-[#E7EAE6] shadow-sm space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-xl font-bold text-[#26332D]">Recent Bookings</h2>
+          <h2 class="text-lg sm:text-xl font-bold text-[#26332D]">Recent Bookings</h2>
           <a href="/customer/bookings" class="text-xs font-bold text-[#287A57] hover:underline">View All Bookings →</a>
         </div>
 
-        <div id="recent-bookings-list" class="space-y-4">
-          <div class="py-8 text-center text-[#737D76]">Loading bookings...</div>
+        <div id="recent-bookings-list" class="space-y-3">
+          <div class="py-6 text-center text-[#737D76] text-xs">Loading bookings...</div>
         </div>
       </div>
 
       <!-- Right: Recent Chats & Quick Search -->
-      <div class="lg:col-span-4 space-y-6">
+      <div class="lg:col-span-4 space-y-5">
         <!-- Recent Chats -->
-        <div class="bg-white rounded-3xl p-6 border border-[#E7EAE6] shadow-sm space-y-4">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#E7EAE6] shadow-sm space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="font-bold text-base text-[#26332D]">Recent Chats</h3>
+            <h3 class="font-bold text-base sm:text-lg text-[#26332D]">Recent Chats</h3>
             <a href="/customer/chats" class="text-xs font-bold text-[#287A57] hover:underline">Open Chats →</a>
           </div>
 
@@ -83,19 +83,19 @@
         </div>
 
         <!-- Quick Search Caregiver Widget -->
-        <div class="bg-[#EAF4ED] rounded-3xl p-6 border border-[#c2e2ce] space-y-4">
-          <h3 class="font-bold text-base text-[#1E5E43]">Need Care Assistance?</h3>
-          <p class="text-xs text-[#1E5E43] leading-relaxed">
+        <div class="bg-[#EAF4ED] rounded-3xl p-6 sm:p-7 border border-[#c2e2ce] space-y-4">
+          <h3 class="font-bold text-base sm:text-lg text-[#1E5E43]">Need Care Assistance?</h3>
+          <p class="text-xs sm:text-sm text-[#1E5E43] leading-relaxed">
             Quickly search and book verified specialists for geriatric, pediatric, or post-surgery patient care.
           </p>
           <form action="/caregivers" method="GET" class="space-y-3">
-            <select name="category" class="w-full px-3 py-2 bg-white rounded-xl text-xs border border-[#c2e2ce] focus:outline-none">
+            <select name="category" class="w-full px-3.5 py-2.5 bg-white rounded-xl text-xs sm:text-sm border border-[#c2e2ce] focus:outline-none">
               <option value="All">All Categories</option>
               <option value="Elder Care">Elderly Care</option>
               <option value="Child Care">Child Care</option>
               <option value="Patient Care">Patient Care</option>
             </select>
-            <button type="submit" class="btn-primary w-full py-2.5 text-xs font-bold">
+            <button type="submit" class="btn-primary w-full py-2.5 text-xs sm:text-sm font-bold shadow-sm">
               Find Available Caregivers
             </button>
           </form>
